@@ -30,7 +30,9 @@ function storePlan(){
  render();
 }
 const flags=new Set(),starKey='off-six.stars.1',stars=new Set();
-let view='browse',weekOffset=0,agendaDate='',incomingMode='',maybe=[],declined=[],pairRows=[],pairChoices=[],shareRows=[];
+let modalHash='';
+const startParams=new URLSearchParams(location.search);
+let view=['week','route','duos'].includes(startParams.get('view'))?startParams.get('view'):'browse',weekOffset=0,agendaDate='',incomingMode='',maybe=[],declined=[],pairRows=[],pairChoices=[],shareRows=[];
 const offline=location.protocol==='file:'||document.documentElement.hasAttribute('data-portable');
 try{for(const id of (localStorage.getItem(starKey)||'').split(','))if(events.some(e=>e.id===id))stars.add(id)}catch{}
 function star(e){
@@ -137,6 +139,7 @@ function card({e,slots}){
 }
 function modal(title,html,name){
  mode=name;
+ modalHash=location.hash;
  $('modalTitle').textContent=title;
  body.innerHTML=html;
  if(!box.open)box.showModal();
@@ -243,7 +246,7 @@ function toggle(s){
 }
 function reset(){
  for(const id of ['area','cost','when','kind','search','day'])$(id).value='';
- topic='All';flags.clear();weekOffset=0;agendaDate='';render();
+ topic='All';flags.clear();weekOffset=0;agendaDate='';persistView();render();
 }
 $('topics').innerHTML=types.map(t=>'<button data-topic="'+t+'">'+icon(t)+t+'</button>').join('');
 for(const stop of southbound){
@@ -251,14 +254,27 @@ for(const stop of southbound){
  $('area').add(new Option((e.line||6)+' · '+stop,stop));
 }
 $('lucky').onclick=()=>{if(visible.length)detail(visible[Math.floor(Math.random()*visible.length)].e.id)};
+function persistView(){
+ if(offline)return;
+ const query=new URLSearchParams(location.search);
+ if(view==='browse')query.delete('view');else query.set('view',view);
+ query.delete('area');query.delete('social');
+ if($('area').value)query.set('area',$('area').value);
+ if(flags.has('social'))query.set('social','1');
+ history.replaceState(null,'',location.pathname+(query.size?'?'+query:'')+location.hash);
+}
+if(startParams.get('area')==='ues'||southbound.includes(startParams.get('area'))||['6','2'].includes(startParams.get('area')))$('area').value=startParams.get('area');
+if(startParams.get('social')==='1')flags.add('social');
 $('plan').onclick=()=>list();
 $('clear').onclick=reset;
 $('close').onclick=()=>box.close();
 box.onclose=()=>{
- if(location.hash&&/^#(plan|reply|go)=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
+ if(box.open)return;
+ if(location.hash===modalHash&&location.hash&&/^#(plan|reply|go)=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
  mode='';
 };
 for(const id of ['day','when','area','kind','cost'])$(id).onchange=()=>{
+ if(id==='area')persistView();
  if($('when').value==='pick'&&!$('day').value)$('day').value=clock().slice(0,10);
  render();
  if(id==='when'&&$('when').value==='pick')try{$('day').showPicker()}catch{}
@@ -270,8 +286,8 @@ document.addEventListener('click',async event=>{
  const a=b.dataset;
  if(a.topic){topic=a.topic;render()}
  if(a.open)detail(a.open,a.key);
- if(a.view){view=a.view;render()}
- if(a.filter){if(flags.has(a.filter))flags.delete(a.filter);else flags.add(a.filter);render()}
+ if(a.view){view=a.view;persistView();render()}
+ if(a.filter){if(flags.has(a.filter))flags.delete(a.filter);else flags.add(a.filter);if(a.filter==='social')persistView();render()}
  if(a.day){agendaDate=agendaDate===a.day?'':a.day;render()}
  if('move' in a){weekOffset=a.move==='0'?0:Math.max(0,weekOffset+Number(a.move));agendaDate='';render()}
  if(a.star){

@@ -51,7 +51,7 @@ new vm.Script(fs.readFileSync('app.js','utf8'));
 
 const els={};
 const document={documentElement:{hasAttribute:()=>false},addEventListener(){},getElementById:id=>els[id]??={value:'',children:[],dataset:{},add(){},showModal(){this.open=true},close(){this.open=false},querySelectorAll(){return []}}};
-const ctx=vm.createContext({assert,document,window:{addEventListener(){}},URLSearchParams,console,setTimeout(){},clearTimeout(){},setInterval(){},Option:function(){},location:{origin:'https://kejjeh.github.io',pathname:'/off-the-six/',hash:''},navigator:{}});
+const ctx=vm.createContext({assert,document,window:{addEventListener(){}},URLSearchParams,console,setTimeout(){},clearTimeout(){},setInterval(){},Option:function(){},history:{replaceState(){}},location:{search:'',origin:'https://kejjeh.github.io',pathname:'/off-the-six/',hash:''},navigator:{}});
 vm.runInContext(src+"\nclock=()=> '2026-12-13T15:00';\n"+fs.readFileSync('app.js','utf8'),ctx);
 function checkApp(){
  assert.equal(visible.length,events.length);
@@ -64,6 +64,11 @@ function checkApp(){
  view='browse';reset();
  location.hash='#plan=swing_2026-12-15_1900,hugh_2026-12-16_1900,night_2026-12-18_1700';incoming();
  assert.equal(received.length,3);assert.equal(picks.length,0);
+ // A late close event from a previous dialog must not clear a newly opened vote.
+ box.onclose(); assert.equal(mode,'received'); assert.ok(location.hash.startsWith('#plan='));
+ box.open=false;location.hash='#plan=hugh_2026-12-16_1900';box.onclose();
+ assert.ok(location.hash.startsWith('#plan='));
+ location.hash='#plan=swing_2026-12-15_1900,hugh_2026-12-16_1900,night_2026-12-18_1700';incoming();
  reply=[received[1].key];maybe=[received[0].key];declined=[received[2].key];updateShare();
  const hash=$('send').innerHTML.split('#reply=')[1].split('"')[0].replaceAll('&amp;','&');
  location.hash='#reply='+hash;incoming();
