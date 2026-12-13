@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#073e35">
+<meta name="referrer" content="no-referrer">
+<title>Off the 6 — NYC plans with friends</title>
+<meta name="description" content="Find a game night, class or walk near the 6 train. Pick a time and compare plans with friends.">
+<link rel="icon" href="six.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="events.js"></script><script defer src="planner.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap row"><a class="brand" href="./">Off the <img src="six.svg" alt="6" width="39" height="39"></a>
+<button id="plan" class="primary"><svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2h12v16l-6-4-6 4Z"/></svg> My picks <span id="count">0</span></button></div></header>
+<main class="wrap">
+<section class="hero"><div><b class="kicker">NEW YORK CITY &nbsp; / &nbsp; EAST SIDE</b>
+<h1>What’s the plan?</h1>
+<p>Find something near the 6. Pick a time and send a few ideas to a friend.</p></div><img src="city.svg" alt=""></section>
+<section aria-label="Find an outing">
+<div class="row heading"><h2>Explore outings</h2><button id="clear">Reset filters</button></div>
+<div id="topics" class="row" aria-label="Activity"></div>
+<div class="filters">
+<select id="when" aria-label="When"><option value="">Any time</option><option value="today">Today</option><option value="week">Next 7 days</option><option value="weekend">This weekend</option><option value="eve">Evenings from 5</option><option value="pick">Pick a date…</option></select>
+<input id="day" type="date" aria-label="Specific date" hidden>
+<select id="area" aria-label="Subway stop or area"><option value="">All stops</option><option value="ues">Upper East Side</option><option value="6">6 train only</option><option value="2">2 train only</option></select>
+<select id="cost" aria-label="Price per person"><option value="">Any price</option><option value="free">Free</option><option value="cheap">Up to $25 base</option><option value="paid">Over $25 base</option></select>
+<select id="kind" aria-label="Format"><option value="">All formats</option><option>Hosted</option><option>On your own</option></select>
+<input id="search" aria-label="Search by activity or venue" placeholder="Search outings" type="search">
+</div>
+</section>
+<p id="stats" role="status"></p>
+<div id="results"></div>
+<noscript>Enable JavaScript to see dates and create a plan.</noscript>
+<footer><b>Off the 6</b><p id="review"></p><p>All times are New York time. Walks are estimates from the subway. Check availability, prices and holiday changes with the organizer before leaving.</p>
+<a href="https://github.com/Kejjeh/off-the-six">View the project ↗</a></footer>
+</main>
+<dialog id="box" aria-labelledby="modalTitle"><div class="bar row"><h2 id="modalTitle"></h2><button id="close" aria-label="Close">×</button></div><div id="body"></div></dialog>
+<div id="notice" role="status"></div>
+</body>
+</html>
