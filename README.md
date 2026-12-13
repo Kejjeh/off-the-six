@@ -2,6 +2,8 @@
 
 [Explore NYC outings](https://kejjeh.github.io/off-the-six/)
 
+[Download the standalone planner](https://github.com/Kejjeh/off-the-six/blob/main/Off-the-6.html) with **Download raw file** and open the saved HTML in a browser. This edition copies a text message for friends and works offline except for external links.
+
 Find a plan near the 6 train, especially on the Upper East Side. The 2 is included as an alternate route.
 
 1. Filter by time, stop, activity, format or price. Open a card for directions, links and dates.
