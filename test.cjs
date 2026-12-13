@@ -26,7 +26,49 @@ function check(){
  assert.equal(options(get('pasta'),now,'pick','2026-12-19').length,6);
  assert.equal(readKeys('hex_2026-12-40_9999,swing_2026-12-15_2130,abc,<b>').length,0);
  assert.equal(readKeys('swing_2026-12-15_1900,hugh_2026-12-16_1900').length,2);
+ assert.equal(options(get('design'),now,'pick','2026-12-15').length,0);
+ assert.equal(options(get('third'),now,'pick','2027-01-21').length,1);
+ assert.equal(options(get('third'),now,'pick','2027-01-14').length,0);
+ assert.equal(options(get('city'),now,'pick','2026-12-23').length,1);
+ assert.ok(events.every(e=>southbound.includes(e.stop)));
+ assert.equal(options(get('market'),now,'pick','2027-01-09')[0].finish,'14:30');
+ for(const c of combos){
+  const pairs=paired(c,now);
+  assert.ok(pairs.length,c.id);
+  for(const rows of pairs){
+   assert.equal(rows[0].d,rows[1].d);
+   assert.ok(rows[0].start<rows[1].start);
+   assert.ok(!overlap(rows),c.id);
+   assert.equal(readKeys(rows.map(s=>s.key).join(',')).length,2);
+  }
+  assert.equal(batchCalendar(pairs[0]).match(/BEGIN:VEVENT/g).length,2);
+ }
+ assert.ok(overlap(readKeys('third_2026-12-17_1700,artist_2026-12-17_1900')));
  console.log(events.length+' listings, '+count+' time options tested. Checks passed.');
 }
 vm.runInNewContext(src+'\n('+check.toString()+')()',{assert,console});
 new vm.Script(fs.readFileSync('app.js','utf8'));
+
+const els={};
+const document={documentElement:{hasAttribute:()=>false},addEventListener(){},getElementById:id=>els[id]??={value:'',children:[],dataset:{},add(){},showModal(){this.open=true},close(){this.open=false},querySelectorAll(){return []}}};
+const ctx=vm.createContext({assert,document,window:{addEventListener(){}},URLSearchParams,console,setTimeout(){},clearTimeout(){},setInterval(){},Option:function(){},location:{origin:'https://kejjeh.github.io',pathname:'/off-the-six/',hash:''},navigator:{}});
+vm.runInContext(src+"\nclock=()=> '2026-12-13T15:00';\n"+fs.readFileSync('app.js','utf8'),ctx);
+function checkApp(){
+ assert.equal(visible.length,events.length);
+ $('area').value='ues';render();assert.equal(visible.length,events.filter(ues).length);reset();
+ view='week';agendaDate='2026-12-16';render();
+ assert.ok(visible.some(v=>v.e.id==='hugh'));assert.ok(visible.every(v=>v.slots.every(s=>s.d===agendaDate)));
+ view='route';render();assert.ok($('results').innerHTML.includes('station'));
+ view='duos';render();assert.ok($('results').innerHTML.includes('marketwalk'));
+ duo('tables');assert.ok($('send').innerHTML.includes('#go=hall_2026-12-16_1730,hugh_2026-12-16_1900'));
+ view='browse';reset();
+ location.hash='#plan=swing_2026-12-15_1900,hugh_2026-12-16_1900,night_2026-12-18_1700';incoming();
+ assert.equal(received.length,3);assert.equal(picks.length,0);
+ reply=[received[1].key];maybe=[received[0].key];declined=[received[2].key];updateShare();
+ const hash=$('send').innerHTML.split('#reply=')[1].split('"')[0].replaceAll('&amp;','&');
+ location.hash='#reply='+hash;incoming();
+ assert.equal(maybe.length,1);assert.equal(declined.length,1);assert.equal(received.length,3);
+ decide('hugh_2026-12-16_1900');assert.ok($('send').innerHTML.includes('#go=hugh_2026-12-16_1900'));
+ console.log('Week, station, itinerary, shortlist and three-way reply checks passed.');
+}
+vm.runInContext('('+checkApp.toString()+')()',ctx);

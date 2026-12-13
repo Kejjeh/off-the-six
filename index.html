@@ -17,9 +17,12 @@
 <main class="wrap">
 <section class="hero"><div><b class="kicker">NEW YORK CITY &nbsp; / &nbsp; EAST SIDE</b>
 <h1>What’s the plan?</h1>
-<p>Find something near the 6. Pick a time and send a few ideas to a friend.</p></div><img src="city.svg" alt=""></section>
-<section aria-label="Find an outing">
-<div class="row heading"><h2>Explore outings</h2><button id="clear">Reset filters</button></div>
+<p>See what’s on this week, build a two-stop outing or send a few ideas to a friend.</p></div><img src="city.svg" alt=""></section>
+<nav id="views" aria-label="Explore by">
+<button data-view="browse">Explore</button><button data-view="week">Week</button><button data-view="route">By stop</button><button data-view="duos">Day plans</button>
+</nav>
+<section aria-label="Find an outing" id="browseFilters">
+<div class="row heading"><h2 id="heading">Explore outings</h2><div class="row"><button id="lucky">Surprise me</button><button id="clear">Reset filters</button></div></div>
 <div id="topics" class="row" aria-label="Activity"></div>
 <div class="filters">
 <select id="when" aria-label="When"><option value="">Any time</option><option value="today">Today</option><option value="week">Next 7 days</option><option value="weekend">This weekend</option><option value="eve">Evenings from 5</option><option value="pick">Pick a date…</option></select>
@@ -30,7 +33,11 @@
 <input id="search" aria-label="Search by activity or venue" placeholder="Search outings" type="search">
 </div>
 </section>
-<p id="stats" role="status"></p>
+<div id="quick" class="row">
+<button data-filter="social">Meet people</button><button data-filter="indoors">Indoors</button><button data-filter="near">≤ 10 min walk</button><button data-filter="listed">Listed dates only</button><button data-filter="star">★ Favorites</button>
+</div>
+<div id="weekbar" hidden></div><p id="stats" role="status"></p>
+<div id="duobar" hidden><h2>Two stops, one plan</h2><p>Choose a pair and a day. The times are suggestions unless a specific session is listed. You’ll find booking links inside.</p></div>
 <div id="results"></div>
 <noscript>Enable JavaScript to see dates and create a plan.</noscript>
 <footer><b>Off the 6</b><p id="review"></p><p>All times are New York time. Walks are estimates from the subway. Check availability, prices and holiday changes with the organizer before leaving.</p>
