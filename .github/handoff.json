@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "repo": "Kejjeh/off-the-six",
+  "repoId": 1495442086,
+  "private": false,
+  "owner": "Kejjeh",
+  "base": "main",
+  "mode": "observe",
+  "prefix": "pilot-",
+  "implementers": [
+    "codex"
+  ],
+  "reserve": 20,
+  "writeEnabled": false,
+  "quotaMaxAgeMinutes": 15,
+  "corrections": 2
+}
