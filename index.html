@@ -8,8 +8,8 @@
 <title>Off the 6 — NYC plans with friends</title>
 <meta name="description" content="Find a game night, class or walk near the 6 train. Pick a time and compare plans with friends.">
 <link rel="icon" href="six.svg">
-<link rel="stylesheet" href="style.css?v=e082f21c4fb9">
-<script defer src="events.js?v=cc370a41ecae"></script><script defer src="planner.js?v=4d07a8f67470"></script><script defer src="app.js?v=9e3aadf557c2"></script>
+<link rel="stylesheet" href="style.css?v=b8a47b0c8594">
+<script defer src="events.js?v=cc370a41ecae"></script><script defer src="planner.js?v=57840cf15988"></script><script defer src="night.js?v=941868fc0b5f"></script><script defer src="app.js?v=7803d3493a97"></script>
 </head>
 <body>
 <header><div class="wrap row"><a class="brand" href="./">Off the <img src="six.svg" alt="6" width="39" height="39"></a>
@@ -19,7 +19,7 @@
 <h1>What’s the plan?</h1>
 <p>See what’s on this week, build a two-stop outing or send a few ideas to a friend.</p></div><img src="city.svg" alt=""></section>
 <nav id="views" aria-label="Explore by">
-<button data-view="browse">Explore</button><button data-view="week">Week</button><button data-view="route">By stop</button><button data-view="duos">Day plans</button>
+<button data-view="browse">Explore</button><button data-view="night">Night out</button><button data-view="week">Week</button><button data-view="route">By stop</button><button data-view="duos">Day plans</button>
 </nav>
 <section aria-label="Find an outing" id="browseFilters">
 <div class="row heading"><h2 id="heading">Explore outings</h2><div class="row"><button id="lucky">Surprise me</button><button id="clear">Reset filters</button></div></div>
@@ -38,6 +38,17 @@
 </div>
 <div id="weekbar" hidden></div><p id="stats" role="status"></p>
 <div id="duobar" hidden><h2>Two stops, one plan</h2><p>Choose a pair and a day. The times are suggestions unless a specific session is listed. You’ll find booking links inside.</p></div>
+<section id="nightBar" aria-labelledby="nightHeading" hidden>
+<div class="row"><h2 id="nightHeading">Start with a bite or a drink</h2><button data-nightreset>Reset</button></div>
+<p class="hint">See the next match for each pair this week, or pick a date for all start times. Plans allow 45 minutes at the first stop.</p>
+<div class="nightControls">
+<label>Date in NYC<input type="date" id="nightDate"></label>
+<label>Start near<select id="nightArea"><option value="">All areas</option><option>Upper East Side</option><option>Midtown</option><option>East Village</option><option>Gramercy</option></select></label>
+<label>First stop<select id="nightKind"><option value="">Food or drink</option><option value="food">Food</option><option value="drink">Drinks</option></select></label>
+<label>Base per person<select id="nightCap"><option value="">Any price</option><option value="15">Up to $15</option><option value="25">Up to $25</option><option value="50">Up to $50</option><option value="75">Up to $75</option></select></label>
+</div>
+<p id="nightCount" role="status"></p>
+</section>
 <div id="results"></div>
 <noscript>Enable JavaScript to see dates and create a plan.</noscript>
 <footer><b>Off the 6</b><p id="review"></p><p>All times are New York time. Walks are estimates from the subway. Check availability, prices and holiday changes with the organizer before leaving.</p>

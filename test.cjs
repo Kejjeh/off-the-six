@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const src=['events.js','planner.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n');
+const src=['events.js','planner.js','night.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n');
 function check(){
  const now='2026-12-13T15:00';
  const get=id=>events.find(e=>e.id===id);
@@ -44,6 +44,52 @@ function check(){
   assert.equal(batchCalendar(pairs[0]).match(/BEGIN:VEVENT/g).length,2);
  }
  assert.ok(overlap(readKeys('third_2026-12-17_1700,artist_2026-12-17_1900')));
+ const friday='2026-12-18T09:00',tuesday='2026-12-22';
+ const nights=nightOptions(friday,tuesday);
+ const trip=nights.find(n=>n.legs[1].e.id==='trivia');
+ assert.equal(trip.legs[0].e.place,'La Voglia');
+ assert.equal(trip.start,'2026-12-22T18:00');
+ assert.equal(trip.gap,75);
+ assert.equal(trip.cost,12);
+ assert.ok(!nightOptions(friday,'2026-12-25').length);
+ assert.ok(!nightOptions(friday,'2026-12-31').length);
+ assert.ok(!nightOptions(friday,'2027-01-15').length);
+ assert.ok(!nightOptions('2026-12-14T10:00').length);
+ assert.ok(!nightOptions('2027-01-15T09:00').length);
+ assert.ok(!nightOptions(friday,'2026-12-19').some(s=>s.venue.id==='emmy-squared-ues-hh'));
+ assert.ok(!nightOptions(friday,'2026-12-18',{cap:25}).some(s=>s.cost===null||s.cost>25));
+ assert.ok(nightOptions(friday,'2026-12-18').some(s=>s.legs[1].e.place==='Gramercy Theatre'&&s.cost===null));
+ assert.ok(nightOptions(friday,'2026-12-19',{kind:'food'}).some(s=>s.legs[1].e.title.includes('Amorphis')));
+ assert.equal(readKeys(trip.key,trip.start).length,0);
+ assert.equal(readKeys(trip.key+'x',friday).length,0);
+ assert.equal(readKeys(trip.key.replace(tuesday,'2026-12-23'),friday).length,0);
+ assert.equal(readKeys(trip.key.replace(tuesday,'2026-12-40'),friday).length,0);
+ assert.equal(readKeys(trip.key.replace('2000','2100'),friday).length,0);
+ assert.equal(readKeys(trip.key+','+trip.key,friday).length,1);
+ assert.ok(overlap([trip,trip.legs[1]]));
+ assert.equal(batchCalendar([trip,trip.legs[1]]).match(/BEGIN:VEVENT/g).length,2);
+ assert.equal(source(nightOptions(friday,'2026-12-30').find(s=>s.legs[1].e.id==='hugh').legs[1]),get('hugh').series);
+ assert.equal(new Set(nightVenues.map(v=>v.id.split('-')[0])).size,nightVenues.length);
+ const cal=batchCalendar([trip]);
+ assert.equal(cal.match(/BEGIN:VEVENT/g).length,2);
+ assert.ok(cal.includes('DTSTART:20261222T230000Z')&&cal.includes('DTEND:20261222T234500Z')&&cal.includes('DTSTART:20261223T010000Z'));
+ assert.ok(planText([trip]).includes('La Voglia')&&planText([trip]).includes('Caledonia'));
+ const ids=new Set();
+ let total=0;
+ for(let day=friday.slice(0,10);day<='2027-01-14';day=shift(day,1)){
+  for(const s of nightOptions(friday,day)){
+   const [a,b]=s.legs;
+   assert.equal(readKeys(s.key,friday)[0].key,s.key);
+   assert.ok(a.t>=s.venue.start&&a.finish<s.venue.end&&a.finish<b.t&&a.d===day&&b.d===day);
+   assert.ok(s.gap>=45&&s.gap<=75);
+   assert.ok(valid(b)&&!holiday(day));
+   assert.ok(s.key.length<=48&&!ids.has(s.key));
+   assert.ok(s.venue.place_id&&s.venue.proof_url.startsWith('https://'));
+   ids.add(s.key);total++;
+  }
+ }
+ assert.ok(total>40);
+ console.log(total+' dated night plans verified through expiry.');
  console.log(events.length+' listings, '+count+' time options tested. Checks passed.');
 }
 vm.runInNewContext(src+'\n('+check.toString()+')()',{assert,console});
@@ -74,6 +120,24 @@ function checkApp(){
  location.hash='#reply='+hash;incoming();
  assert.equal(maybe.length,1);assert.equal(declined.length,1);assert.equal(received.length,3);
  decide('hugh_2026-12-16_1900');assert.ok($('send').innerHTML.includes('#go=hugh_2026-12-16_1900'));
+ clock=()=> '2026-12-18T09:00';
+ view='night';$('nightDate').value='2026-12-22';$('nightArea').value='Upper East Side';
+ $('nightKind').value='drink';$('nightCap').value='15';render();
+ assert.ok($('results').innerHTML.includes('Caledonia'));
+ assert.ok(!$('results').innerHTML.includes('PingPod')&&!$('results').innerHTML.includes('Aunt Jake'));
+ const trip=nightOptions(clock(),$('nightDate').value).find(n=>n.legs[1].e.id==='trivia');
+ openNight(trip.key);
+ assert.ok($('send').innerHTML.includes('#go='+trip.key));
+ assert.ok(body.innerHTML.includes('nyc-food/p/?id='+trip.venue.place_id));
+ location.hash='#plan='+trip.key;incoming();
+ assert.equal(received.length,1);
+ assert.equal((body.innerHTML.match(/data-vote=/g)||[]).length,3);
+ maybe=[trip.key];updateShare();
+ assert.ok($('send').innerHTML.includes('maybe='+trip.key));
+ location.hash='#go='+trip.key.replace('n261218a','n261217a');incoming();
+ assert.equal(received.length,0);
+ clock=()=> '2027-01-15T09:00';render();
+ assert.ok($('results').innerHTML.includes('Offers need a fresh check'));
  console.log('Week, station, itinerary, shortlist and three-way reply checks passed.');
 }
 vm.runInContext('('+checkApp.toString()+')()',ctx);

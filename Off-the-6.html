@@ -200,6 +200,36 @@ textarea{width:100%;font:inherit;font-size:16px;padding:10px;resize:vertical;bor
  .votes{flex-wrap:wrap}
  .votes button{font-size:12px}
 }
+
+/* Night out */
+.nightControls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nightControls select,.nightControls input{background:#fff;margin-bottom:0;min-height:46px}
+#nightCount{color:var(--muted);font-size:14px;margin-top:15px}
+#nightBar .row button{min-width:66px}
+.track{margin:20px 0 0;flex:1;line-height:1.3;overflow-wrap:anywhere}
+.track>div{display:grid;grid-template-columns:70px minmax(0,1fr);position:relative}
+.track time{font-size:14px;font-weight:700;letter-spacing:-.02em;padding-top:2px;font-variant-numeric:tabular-nums}
+.track>div>div{padding-left:21px;position:relative}
+.track>div:not(:last-child)>div{border-left:2px solid #388267;padding-bottom:15px}
+.track>div>div:before{content:"";position:absolute;top:3px;left:-8px;width:10px;height:10px;border:3px solid #006747;border-radius:50%;background:#fff}
+.track>div:last-child>div{padding-left:23px}
+.track>div:last-child>div:before{left:-6px;background:#c9ef85}
+.track strong{display:block;font-size:19px;letter-spacing:-.025em}
+.track small{display:block;font-size:14px;margin-top:4px;color:var(--muted)}
+.track .gap{color:#415e56;font-size:13px}
+.track .gap time{font-size:13px;font-weight:500;padding-top:0}
+.track .gap>div:before{border:0;background:#388267;width:8px;height:8px;left:-5px;top:5px}
+.nightLinks{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.nightPick .track{margin-bottom:16px}
+.nightPick .track p{font-size:14px}
+@media(max-width:740px){
+ .nightControls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .nightControls label{min-width:0}
+ .nightControls select,.nightControls input{padding:7px 5px}
+ .track>div{grid-template-columns:62px minmax(0,1fr)}
+ .track strong{font-size:17px}
+ #views button{font-size:clamp(11px,3.3vw,14px)}
+}
 </style>
 
 </head>
@@ -211,7 +241,7 @@ textarea{width:100%;font:inherit;font-size:16px;padding:10px;resize:vertical;bor
 <h1>What’s the plan?</h1>
 <p>See what’s on this week, build a two-stop outing or send a few ideas to a friend.</p></div><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20558%20222%22%20fill%3D%22%23133c35%22%3E%0A%3Cdefs%3E%0A%3Cpattern%20id%3D%22windows%22%20width%3D%2215%22%20height%3D%2218%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%226%22%20height%3D%2210%22%20fill%3D%22%23a8d0bd%22%2F%3E%3C%2Fpattern%3E%0A%3Cg%20id%3D%22car%22%3E%0A%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22195%22%20height%3D%2265%22%20rx%3D%228%22%20fill%3D%22%23fff8e7%22%20stroke%3D%22%23133c35%22%20stroke-width%3D%223%22%2F%3E%0A%3Cpath%20d%3D%22M2%2044H193V55H2Z%22%20fill%3D%22%2300985c%22%2F%3E%0A%3Cg%20fill%3D%22%23133c35%22%3E%0A%3Crect%20x%3D%227%22%20y%3D%2212%22%20width%3D%2221%22%20height%3D%2223%22%20rx%3D%224%22%2F%3E%3Crect%20x%3D%2273%22%20y%3D%2212%22%20width%3D%2249%22%20height%3D%2223%22%20rx%3D%224%22%2F%3E%3Crect%20x%3D%22167%22%20y%3D%2212%22%20width%3D%2221%22%20height%3D%2223%22%20rx%3D%224%22%2F%3E%0A%3Cpath%20d%3D%22M33%2063V10Q33%207%2037%207H64Q68%207%2068%2010V63M127%2063V10Q127%207%20131%207H158Q162%207%20162%2010V63%22%20fill%3D%22%23bcd1c9%22%20stroke%3D%22%23133c35%22%20stroke-width%3D%222%22%2F%3E%0A%3Cpath%20d%3D%22M38%2013h9v22h-9zM54%2013h9v22h-9zM132%2013h9v22h-9zM148%2013h9v22h-9zM50%207h1v56h-1zM144%207h1v56h-1z%22%2F%3E%0A%3Crect%20x%3D%2220%22%20y%3D%2264%22%20width%3D%2242%22%20height%3D%228%22%20rx%3D%224%22%2F%3E%3Crect%20x%3D%22135%22%20y%3D%2264%22%20width%3D%2242%22%20height%3D%228%22%20rx%3D%224%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%0A%3Cg%20id%3D%22tree%22%3E%3Ccircle%20cy%3D%22-32%22%20r%3D%2225%22%20fill%3D%22%23038755%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%22-59%22%20r%3D%2222%22%20fill%3D%22%2300834e%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%22-28%22%20r%3D%2230%22%20fill%3D%22%23006947%22%2F%3E%3Cpath%20d%3D%22M8%200v-60m0%2041%2019-18M8-31l-15-15%22%20fill%3D%22none%22%20stroke%3D%22%23133c35%22%20stroke-width%3D%223%22%2F%3E%3C%2Fg%3E%0A%3C%2Fdefs%3E%0A%3Ccircle%20cx%3D%22382%22%20cy%3D%22103%22%20r%3D%2278%22%20fill%3D%22%23ffa26e%22%2F%3E%0A%3Cpath%20d%3D%22M57%20192v-78h40V83h52v59h42V74h28v48h35V83h67v53h32v-36h61v52h72V66h35v47h44v119H57Z%22%20fill%3D%22%23aed3bd%22%2F%3E%0A%3Cpath%20id%3D%22blocks%22%20d%3D%22M128%20190V63h19V51h36V62h13V190M248%20190V60h14V40h9V25h5V3h3v22h5v15h8v20h12v129M421%20190V70h23V58h33v12h22v120M524%20190V31h43v159%22%20fill%3D%22%23549887%22%2F%3E%0A%3Cpath%20d%3D%22M134%20165V70h57v95m62-2V65h47v98m128%205V77h64v91m38%200V37h40v131%22%20fill%3D%22url(%23windows)%22%2F%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22%23133c35%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M74%2055q8-3%2013%204%202-8%2011-10m-3-15q7-2%2011%203%204-6%2010-6M347%2070q9-2%2013%203%203-7%2010-8%22%2F%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(151%20118)%20rotate(-5)%22%3E%3Cuse%20href%3D%22%23car%22%20x%3D%22198%22%2F%3E%3Cuse%20href%3D%22%23car%22%20x%3D%22397%22%2F%3E%3Cuse%20href%3D%22%23car%22%2F%3E%0A%3Cpath%20d%3D%22M-61%2065V12Q-61-1-48-1H-6Q1-1%201%209V65Z%22%20fill%3D%22%23133c35%22%2F%3E%3Crect%20x%3D%22-54%22%20y%3D%229%22%20width%3D%2247%22%20height%3D%2234%22%20rx%3D%224%22%20fill%3D%22%23326659%22%2F%3E%0A%3Ccircle%20cx%3D%22-30%22%20cy%3D%2225%22%20r%3D%2213%22%20fill%3D%22%23009b56%22%2F%3E%3Ctext%20x%3D%22-30%22%20y%3D%2232%22%20font-family%3D%22Arial%22%20font-weight%3D%22bold%22%20font-size%3D%2220%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%3E6%3C%2Ftext%3E%0A%3Ccircle%20cx%3D%22-49%22%20cy%3D%2254%22%20r%3D%224%22%20fill%3D%22%23ffe9ad%22%2F%3E%3Ccircle%20cx%3D%22-12%22%20cy%3D%2254%22%20r%3D%224%22%20fill%3D%22%23ffe9ad%22%2F%3E%0A%3Cpath%20d%3D%22M-90%2071H490v13H-90zM-80%2089H500v4H-80Z%22%2F%3E%3Cpath%20d%3D%22M-3%2084v55m0-21%2033-33m84-1v70m0-38%2032-31m-32%2031L82%2085m150%200v69m0-38%2032-31m-32%2031-32-31m150%200v71m0-40%2032-31m-32%2031-32-31%22%20stroke%3D%22%23133c35%22%20stroke-width%3D%2210%22%2F%3E%3C%2Fg%3E%0A%3Cuse%20href%3D%22%23tree%22%20x%3D%2291%22%20y%3D%22229%22%2F%3E%3Cuse%20href%3D%22%23tree%22%20transform%3D%22translate(46%20225)%20scale(.78)%22%2F%3E%3Cuse%20href%3D%22%23tree%22%20transform%3D%22translate(524%20239)%20scale(1.32)%22%2F%3E%0A%3C%2Fsvg%3E%0A" alt=""></section>
 <nav id="views" aria-label="Explore by">
-<button data-view="browse">Explore</button><button data-view="week">Week</button><button data-view="route">By stop</button><button data-view="duos">Day plans</button>
+<button data-view="browse">Explore</button><button data-view="night">Night out</button><button data-view="week">Week</button><button data-view="route">By stop</button><button data-view="duos">Day plans</button>
 </nav>
 <section aria-label="Find an outing" id="browseFilters">
 <div class="row heading"><h2 id="heading">Explore outings</h2><div class="row"><button id="lucky">Surprise me</button><button id="clear">Reset filters</button></div></div>
@@ -230,6 +260,17 @@ textarea{width:100%;font:inherit;font-size:16px;padding:10px;resize:vertical;bor
 </div>
 <div id="weekbar" hidden></div><p id="stats" role="status"></p>
 <div id="duobar" hidden><h2>Two stops, one plan</h2><p>Choose a pair and a day. The times are suggestions unless a specific session is listed. You’ll find booking links inside.</p></div>
+<section id="nightBar" aria-labelledby="nightHeading" hidden>
+<div class="row"><h2 id="nightHeading">Start with a bite or a drink</h2><button data-nightreset>Reset</button></div>
+<p class="hint">See the next match for each pair this week, or pick a date for all start times. Plans allow 45 minutes at the first stop.</p>
+<div class="nightControls">
+<label>Date in NYC<input type="date" id="nightDate"></label>
+<label>Start near<select id="nightArea"><option value="">All areas</option><option>Upper East Side</option><option>Midtown</option><option>East Village</option><option>Gramercy</option></select></label>
+<label>First stop<select id="nightKind"><option value="">Food or drink</option><option value="food">Food</option><option value="drink">Drinks</option></select></label>
+<label>Base per person<select id="nightCap"><option value="">Any price</option><option value="15">Up to $15</option><option value="25">Up to $25</option><option value="50">Up to $50</option><option value="75">Up to $75</option></select></label>
+</div>
+<p id="nightCount" role="status"></p>
+</section>
 <div id="results"></div>
 <noscript>Enable JavaScript to see dates and create a plan.</noscript>
 <footer><b>Off the 6</b><p id="review"></p><p>All times are New York time. Walks are estimates from the subway. Check availability, prices and holiday changes with the organizer before leaving.</p>
@@ -400,9 +441,14 @@ function valid(s){
  if(e.id==='market'&&t==='09:30')return available(e,d);
  return available(e,d)&&(/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t))&&((flex(e)&&!e.times&&t>='06:00'&&t<='23:00')||ranges(e,d).includes(t));
 }
-function readKeys(raw){
+function readKeys(raw,now){
  const slots=[];
  for(const key of new Set(String(raw).slice(0,1500).split(','))){
+  if(/^n\d/.test(key)&&typeof readNight==='function'){
+   const s=readNight(key,now||clock());
+   if(s)slots.push(s);
+   continue;
+  }
   const m=/^([a-z]+)_(20\d\d-\d\d-\d\d)_(\d\d)(\d\d)$/.exec(key);
   if(!m)continue;
   const e=events.find(e=>e.id===m[1]),d=m[2];
@@ -442,7 +488,7 @@ function utc(local){
  return adjusted.toISOString().replace(/[-:]/g,'').replace('.000','');
 }
 const address=e=>e.address+(e.id==='bronx'?', NY':', New York, NY');
-const source=s=>s.e.series&&s.label==='Usual schedule'?s.e.series:s.e.url;
+const source=s=>s.e.series&&s.label.startsWith('Usual schedule')?s.e.series:s.e.url;
 function calendar(s){
  const {e,d,start,key,label}=s;
  const escape=t=>t.replace(/([\\;,])/g,'\\$1').replace(/\n/g,'\\n');
@@ -464,7 +510,8 @@ const experiences={
 function activity(e){return experiences[e.id]||(e.own?'Self-guided':'Hosted')}
 function outdoors(e){return !indoor.includes(e.id)&&e.id!=='pantry'}
 function batchCalendar(rows){
- const entries=rows.map(s=>calendar(s).split('BEGIN:VEVENT')[1].split('END:VEVENT')[0]);
+ const unique=new Map(rows.flatMap(s=>s.legs||[s]).map(s=>[s.key,s]));
+ const entries=Array.from(unique.values()).map(s=>calendar(s).split('BEGIN:VEVENT')[1].split('END:VEVENT')[0]);
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Off the 6//NYC//EN',...entries.map(v=>'BEGIN:VEVENT'+v+'END:VEVENT'),'END:VCALENDAR',''].join('\r\n');
 }
 const combos=[
@@ -493,7 +540,87 @@ function overlap(rows){
  return rows.some((s,i)=>rows.some((other,j)=>i!==j&&s.d===other.d&&s.t<=other.t&&(s.t===other.t||s.finish&&s.finish>other.t)));
 }
 function planText(rows){
- return 'Which of these work for you? (NYC time)\n\n'+rows.map((s,i)=>(i+1)+'. '+s.e.title+' · '+display(s.d)+' '+hour(s.t)+' · '+s.label+'\n'+s.e.place+', '+s.e.address+' · '+(s.e.line||6)+' to '+s.e.stop+' · '+s.e.fee+'\n'+source(s)).join('\n\n');
+ return 'Which of these work for you? (NYC time)\n\n'+rows.map((s,i)=>(i+1)+'. '+(s.legs?nightText(s):s.e.title+' · '+display(s.d)+' '+hour(s.t)+' · '+s.label+'\n'+s.e.place+', '+s.e.address+' · '+(s.e.line||6)+' to '+s.e.stop+' · '+s.e.fee+'\n'+source(s))).join('\n\n');
+}
+
+'use strict';
+// Reviewed subset and join rules in README. Change the revision if any pairing,
+// upstream record, price or time changes. Never reinterpret an old invitation.
+const nightRevision='n261218a';
+const nightVenues=[
+ {"id":"la-voglia-hh","restaurant":"La Voglia","address":"1645 3rd Ave","days":["mon","tue","wed","thu","fri","sat","sun"],"start":"16:00","end":"19:00","where":"","proof_url":"https://lavoglianyc.com/drink-menu","checked_on":"2026-12-15","notes":"","place_id":"ChIJ2Z_EuD9ZwokRB_t-ovxEzxI","offer":{"item":"Happy hour cocktails","price":12,"kind":"drink"},"area":"Upper East Side","activities":{"trivia":45,"hex":45,"pasta":45,"swing":45,"ping":45}},
+ {"id":"emmy-squared-ues-hh","restaurant":"Emmy Squared Pizza","address":"1426 3rd Ave","days":["mon","tue","wed","thu","fri"],"start":"15:00","end":"18:00","where":"","proof_url":"https://www.emmysquaredpizza.com/location/upper-east-side/","checked_on":"2026-12-15","notes":"","place_id":"ChIJo3ImdCVZwokReFP7Bc1M4ag","offer":{"item":"Select beer","price":5,"kind":"drink"},"area":"Upper East Side","activities":{"hex":45,"pasta":45,"ping":45}},
+ {"id":"zen-ramen-sushi-hh","restaurant":"Zen Ramen & Sushi","address":"150 W 36th St.","days":["mon","tue","wed","thu","fri","sat","sun"],"start":"16:00","end":"20:00","where":"","proof_url":"https://zenramensushiny.com/happy-hour/","checked_on":"2026-12-15","notes":"$6.75 by card.","place_id":"ChIJwWtKCKxZwokRVZw2bMXkmyU","offer":{"item":"Sushi rolls and appetizers, each (cash)","price":6.49,"kind":"food"},"area":"Midtown","activities":{"ice":45}},
+ {"id":"dos-caminos-lexington-hh","restaurant":"Dos Caminos","address":"480 Lexington Ave","days":["mon","tue","wed","thu","fri"],"start":"15:00","end":"18:00","where":"Bar and lounge","proof_url":"https://www.doscaminos.com/location/dos-caminos-lexington/","checked_on":"2026-12-15","notes":"","place_id":"ChIJa-TVwLZZwokRmS6lmOgg0p4","offer":{"item":"Queso, guacamole or taquitos","price":8,"kind":"food"},"area":"Midtown","activities":{"hugh":45}},
+ {"id":"cafe-maud-east-village-hh","restaurant":"Café Maud","address":"132 2nd Ave","days":["mon","tue","wed","thu","fri","sat","sun"],"start":"15:00","end":"18:00","where":"Bar","proof_url":"https://www.cafemaud.com/happy-hour","checked_on":"2026-12-15","notes":"","place_id":"ChIJ09yg-llZwokRKAgp0jg6TCU","offer":{"item":"Personal pizzas","price":7,"kind":"food"},"area":"East Village","activities":{"dnd":60,"astor":45,"irving":45}},
+ {"id":"amelias-hh","restaurant":"Amelia's","address":"450 Park Ave S","days":["mon","tue","wed","thu","fri"],"start":"14:00","end":"18:00","where":"","proof_url":"https://www.amelias.nyc/menus/","checked_on":"2026-12-15","notes":"","place_id":"ChIJl8lNGklZwokR74ZlsWi3uoY","offer":{"item":"Fries","price":5,"kind":"food"},"area":"Gramercy","activities":{"gramercy":45}}
+];
+const nightShows=[
+ {"id":"gramercy","listing":"ticketmaster:k7vGF_FBi7yg4","title":"Luke Abranches & Wyatt Feegrado: Sibling Rivalry Tour","place":"Gramercy Theatre","address":"Gramercy Theatre","dates":["2026-12-18"],"time":"18:30","url":"https://www.ticketmaster.com/luke-abranches-wyatt-feegrado-sibling-rivalry-new-york-new-york-12-18-2026/event/0000648EAC139D55","fee":"Check ticket price","note":"Check admission, age limits and doors with the venue. The calendar holds one hour."},
+ {"id":"astor","listing":"ticketmaster:vv17GZ_oGkTF_vNL","title":"The Conversation","place":"Astor Place Theatre","address":"Astor Place Theatre","dates":["2026-12-18"],"time":"19:00","url":"https://www.ticketmaster.com/the-conversation-new-york-new-york-12-18-2026/event/0300651FC86418DF","fee":"Check ticket price","note":"Check admission, age limits and doors with the venue. The calendar holds one hour."},
+ {"id":"irving","listing":"ticketmaster:k7vGF_oxiyZxM","title":"Amorphis & Insomnium","place":"Irving Plaza Powered By Verizon 5G","address":"Irving Plaza Powered By Verizon 5G","dates":["2026-12-19"],"time":"18:30","url":"https://www.ticketmaster.com/amorphis-insomnium-new-york-new-york-12-19-2026/event/00006518ACE408B7","fee":"Check ticket price","note":"Check admission, age limits and doors with the venue. The calendar holds one hour."}
+];
+
+const nightEvents=new Map([...events,...nightShows].map(e=>[e.id,e]));
+const nightMoney=n=>'$'+(Number.isInteger(n)?n:n.toFixed(2));
+const nightMinutes=t=>Number(t.slice(0,2))*60+Number(t.slice(-2));
+const nightTime=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+function nightPlan(venue,e,d,t,now){
+ const today=now.slice(0,10),expiry=shift(venue.checked_on,30);
+ if(today<venue.checked_on||d<today||d>expiry||holiday(d))return;
+ if(!venue.days.includes(['sun','mon','tue','wed','thu','fri','sat'][weekday(d)]))return;
+ const minimum=venue.activities[e.id];
+ if(!minimum||!available(e,d)||!ranges(e,d).includes(t))return;
+ if(e.listing&&today<'2026-12-17')return;
+ const close=Math.min(nightMinutes(venue.end)-15,nightMinutes(t)-minimum);
+ const begin=nightTime(close-45),gap=nightMinutes(t)-close;
+ if(begin<venue.start||gap>75||d+'T'+begin<=now)return;
+ const offer=venue.offer,fee=nightMoney(offer.price);
+ const first=slot({id:nightRevision+venue.id,title:offer.item,place:venue.restaurant,address:venue.address,
+  end:nightTime(close),fee,url:venue.proof_url},d,begin);
+ first.label=fee+(venue.where?' · '+venue.where:'')+(venue.notes?' · '+venue.notes:'')+
+  ' · Menu checked '+venue.checked_on+' · Confirm offer and hours';
+ const second=slot(e,d,t);
+ second.label+=' · '+e.fee+' · '+(e.listing?'NYC Events snapshot 2026-12-17':'Off the 6 reviewed '+reviewed);
+ const cost=Number.isFinite(e.price)?Math.round(100*(e.price+offer.price))/100:null;
+ const key=[nightRevision,venue.id.split('-')[0],e.id,d,t.replace(':','')].join('_');
+ return {...first,key,finish:second.finish||nightTime(nightMinutes(t)+60),legs:[first,second],venue,gap,cost};
+}
+function readNight(key,now){
+ const [revision,id,event,d,hhmm,extra]=key.split('_');
+ if(revision!==nightRevision||extra!==undefined||!/^\d{4}$/.test(hhmm)||!/^20\d\d-\d\d-\d\d$/.test(d)||isNaN(+stamp(d))||shift(d,0)!==d)return;
+ const venue=nightVenues.find(v=>v.id.split('-')[0]===id),e=nightEvents.get(event);
+ if(!venue||!e)return;
+ const s=nightPlan(venue,e,d,hhmm.slice(0,2)+':'+hhmm.slice(2),now);
+ if(s?.key===key)return s;
+}
+function nightOptions(now,day='',{area,kind,cap}={}){
+ const today=now.slice(0,10),rows=[];
+ if(day&&(!/^20\d\d-\d\d-\d\d$/.test(day)||isNaN(+stamp(day))||shift(day,0)!==day))return rows;
+ const dates=day?[day]:Array.from({length:7},(_,i)=>shift(today,i));
+ for(const venue of nightVenues){
+  if((area&&venue.area!==area)||(kind&&venue.offer.kind!==kind))continue;
+  for(const event of Object.keys(venue.activities)){
+   const e=nightEvents.get(event);
+   if(!e)continue;
+   // Closest upcoming choice per pairing. Picking a day reveals every compatible time.
+   next:for(const d of dates){
+    for(const t of ranges(e,d)){
+     const s=nightPlan(venue,e,d,t,now);
+     if(!s||(cap&&(s.cost===null||s.cost>Number(cap))))continue;
+     rows.push(s);
+     if(!day)break next;
+    }
+   }
+  }
+ }
+ return rows.sort((a,b)=>a.start.localeCompare(b.start)||a.gap-b.gap);
+}
+function nightText(s){
+ const [a,b]=s.legs;
+ return display(s.d)+' · '+s.d.slice(0,4)+'\n'+hour(a.t)+' · '+a.e.place+', '+a.e.address+' · '+a.e.title+' · '+a.label+'\n'+source(a)+
+  '\nLeave by '+hour(a.finish)+' · '+s.gap+' min for travel and check-in\n'+hour(b.t)+' · '+b.e.title+' at '+b.e.place+
+  (b.e.address===b.e.place?'':', '+b.e.address)+' · '+b.label+'\n'+b.e.note+'\n'+source(b)+'\nConfirm both stops. Nothing is booked.';
 }
 
 'use strict';
@@ -528,9 +655,10 @@ function storePlan(){
  render();
 }
 const flags=new Set(),starKey='off-six.stars.1',stars=new Set();
-let modalHash='';
+let modalHash='',missingNight=false;
 const startParams=new URLSearchParams(location.search);
-let view=['week','route','duos'].includes(startParams.get('view'))?startParams.get('view'):'browse',weekOffset=0,agendaDate='',incomingMode='',maybe=[],declined=[],pairRows=[],pairChoices=[],shareRows=[];
+let view=['week','route','duos','night','browse'].includes(startParams.get('view'))?startParams.get('view'):
+ (document.documentElement.hasAttribute('data-portable')&&nightOptions(clock()).length?'night':'browse'),weekOffset=0,agendaDate='',incomingMode='',maybe=[],declined=[],pairRows=[],pairChoices=[],shareRows=[];
 const offline=location.protocol==='file:'||document.documentElement.hasAttribute('data-portable');
 try{for(const id of (localStorage.getItem(starKey)||'').split(','))if(events.some(e=>e.id===id))stars.add(id)}catch{}
 function star(e){
@@ -550,8 +678,10 @@ function render(){
  $('day').hidden=when!=='pick';
  $('weekbar').hidden=!weekly;
  $('duobar').hidden=!duos;
- $('quick').hidden=duos;
- $('browseFilters').hidden=duos;
+ const night=view==='night';
+ $('nightBar').hidden=!night;
+ $('quick').hidden=duos||night;
+ $('browseFilters').hidden=duos||night;
  $('heading').textContent=weekly?'Seven days':view==='route'?'Explore by stop':'Explore outings';
  $('count').textContent=picks.filter(s=>s.start>now).length;
  $('review').textContent='Listings reviewed '+stamp(reviewed).toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'})+'. Future repeats are projected from regular schedules. Confirm holiday changes and ticket availability.';
@@ -559,7 +689,8 @@ function render(){
  for(const b of $('quick').children)b.setAttribute('aria-pressed',flags.has(b.dataset.filter));
  for(const b of $('topics').children)b.setAttribute('aria-pressed',b.dataset.topic===topic);
  visible=[];
- $('stats').hidden=duos;
+ $('stats').hidden=duos||night;
+ if(night){drawNights(now);return}
  if(duos){drawCombos(now);return}
  for(const e of events){
   if(topic!=='All'&&e.type!==topic)continue;
@@ -609,6 +740,57 @@ function routeView(){
   if(!rows.length)return '';
   return '<section class="agenda station"><h3>'+route(rows[0].e).split(' <span class="walk">')[0]+' <small>· '+rows.length+' nearby</small></h3>'+rows.map(v=>rowSlot(v.slots[0],true)).join('')+'</section>';
  }).join('');
+}
+function nightPrice(s){
+ return s.cost===null?nightMoney(s.venue.offer.price)+' + activity':'From '+nightMoney(s.cost);
+}
+function timeline(s,details){
+ const [a,b]=s.legs,v=s.venue;
+ const first=esc(v.offer.item)+' · '+nightMoney(v.offer.price)+(v.where?' · '+esc(v.where):'')+(v.notes?' · '+esc(v.notes):'');
+ const second=esc(b.e.place)+' · '+esc(b.e.fee);
+ const link=(url,title)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+title+' ↗</a>';
+ const food='https://kejjeh.github.io/nyc-food/p/?id='+encodeURIComponent(v.place_id);
+ const maps='https://www.google.com/maps/dir/?api=1&travelmode=walking&origin='+encodeURIComponent(address(a.e))+'&destination='+encodeURIComponent(address(b.e));
+ return '<div class="track"><div><time>'+hour(a.t)+'</time><div><strong>'+esc(v.restaurant)+'</strong><small>'+first+'</small>'+
+  (details?'<small>'+esc(v.address)+' · Offer '+hour(v.start)+'–'+hour(v.end)+'</small><small>NYC Deals · Menu checked '+v.checked_on+'</small><div class="nightLinks">'+link(v.proof_url,'Menu')+link(food,'NYC Food')+'</div>':'')+
+  '</div></div><div class="gap"><time>'+hour(a.finish)+'</time><div>Leave · '+s.gap+' min for travel and check-in'+(details?'<div class="nightLinks">'+link(maps,'Check the walk')+'</div>':'')+'</div></div>'+
+  '<div><time>'+hour(b.t)+'</time><div><strong>'+esc(b.e.title)+'</strong><small>'+second+'</small>'+
+  (details?(b.e.listing?'':'<small>'+esc(b.e.address)+' · '+esc(b.e.stop)+' station</small>')+
+   '<small>'+esc(b.label.split(' · ')[0])+' · '+esc(b.label.split(' · ').at(-1))+'</small><p>'+esc(b.e.note)+'</p>'+
+   '<div class="nightLinks">'+link(source(b),b.e.listing?'Ticketmaster':'Check activity')+'</div>':
+   '<small>'+esc(b.label.split(' · ')[0])+'</small>')+'</div></div></div>';
+}
+function drawNights(now){
+ const today=now.slice(0,10),last=nightVenues.map(v=>shift(v.checked_on,30)).sort().at(-1);
+ $('nightDate').min=today;
+ $('nightDate').max=last;
+ const rows=nightOptions(now,$('nightDate').value,{area:$('nightArea').value,kind:$('nightKind').value,cap:$('nightCap').value});
+ $('nightCount').textContent=rows.length+' plan'+(rows.length===1?'':'s')+' · Base includes one item and listed admission. Extras, tax and tip vary. A price cap hides unknown fees.';
+ $('results').innerHTML=rows.length?'<div class="duogrid nights">'+rows.map(s=>{
+  const saved=picks.some(p=>p.key===s.key);
+  return '<article class="duo"><div class="row"><span class="tag">'+esc(s.venue.area)+'</span><b>'+display(s.d)+'</b></div>'+
+   timeline(s,false)+'<div class="row"><strong>'+nightPrice(s)+'</strong><button class="open" data-night="'+s.key+'" aria-label="View '+esc(s.e.place+' and '+s.legs[1].e.title)+'">'+(saved?'✓ Saved':'See plan →')+'</button></div></article>';
+ }).join('')+'</div>':'<div class="empty"><h3>'+(today>last?'Offers need a fresh check':'No matching pair')+'</h3><p class="hint">'+
+  (today>last?'The last reviewed window ended '+last+'. Browse individual outings while menus are refreshed.':'Try another date or clear your filters. Holiday dates and offers beyond '+last+' are excluded.')+
+  '</p><button data-view="browse">Explore outings</button></div>';
+}
+function openNight(key){
+ const s=readNight(key,clock());
+ if(!s){render();toast('This plan has expired. Choose a new time.');return}
+ shareRows=[s];
+ modal('Your night out',pickRow(s,'night')+'<div id="send"></div>','final');
+ updateShare();
+}
+function nightPick(s,kind,label){
+ const saved=picks.some(x=>x.key===s.key);
+ return '<div class="pick nightPick">'+(label?'<span class="tag">'+label+'</span>':'')+
+  '<div class="row"><strong>'+display(s.d)+' · '+s.d.slice(0,4)+'</strong><b class="fee">'+nightPrice(s)+'</b></div>'+
+  timeline(s,true)+'<p class="hint">One item plus base admission when known. Confirm prices, hours, seats and the route. Nothing is booked.'+
+  (!s.legs[1].finish&&!s.legs[1].e.listing?' Calendar holds one hour for the activity.':'')+'</p>'+
+  (kind==='plan'?voteButtons(s):'')+
+  (kind==='final'?'':'<button class="primary" data-toggle="'+s.key+'">'+(saved?'Remove from My picks':'Save both stops')+'</button> ')+
+  '<button data-ics="'+s.key+'">Calendar · 2 stops</button> '+
+  (kind==='mine'||kind==='reply'?'<button data-final="'+s.key+'">Choose this</button>':'')+'</div>';
 }
 function drawCombos(now){
  const choices=combos.map(c=>({c,legs:paired(c,now)[0]})).filter(v=>v.legs).sort((a,b)=>a.legs[0].start.localeCompare(b.legs[0].start));
@@ -668,6 +850,10 @@ function detail(id,key){
   const ok=selected.d&&valid(selected)&&selected.start>clock();
   const saved=picks.some(s=>s.key===selected.key);
   $('decision').innerHTML=ok?'<p class="hint">'+selected.label+' · '+(flexible?'Verify this slot with the venue.':selected.label==='Usual schedule'?'Projected from a repeating schedule. Confirm before leaving.':'Check availability.')+(e.end?'':' Calendar holds one hour.')+'</p>'+actions(selected)+'<button class="primary full" data-add>'+(saved?'Remove this pick':'+ Add to my picks')+'</button>':'<p role="alert">Choose an available future date and time. Check the organizer for exceptions.</p>';
+  if(ok){
+   const match=nightOptions(clock(),selected.d).find(s=>s.legs[1].key===selected.key);
+   if(match)$('decision').innerHTML+='<button class="full" data-night="'+match.key+'">Start at '+esc(match.e.place)+' · '+hour(match.t)+' →</button>';
+  }
  }
  for(const control of body.querySelectorAll('input,select'))control.onchange=change;
  change();
@@ -680,6 +866,7 @@ function voteButtons(s){
 function pickRow(s,kind){
  const e=s.e,key=s.key;
  const label=kind==='reply'?(maybe.includes(key)?'Maybe':declined.includes(key)?'Pass':'Works for me'):'';
+ if(s.legs)return nightPick(s,kind,label);
  const linked=kind==='plan'||kind==='reply'||kind==='go';
  return '<div class="pick">'+(label?'<span class="tag">'+label+'</span>':'')+'<div class="row"><strong>'+e.title+'</strong><span class="fee">'+e.fee+'</span></div><p>'+fmt(s)+' · '+s.d.slice(0,4)+'</p><p>'+e.place+' · '+e.address+'</p><div class="route">'+route(e)+'</div><p class="hint">'+s.label+(s.finish?'':' · Calendar holds one hour')+'</p><details><summary>What to expect</summary><p>'+e.note+'</p></details>'+actions(s)+
  (kind==='plan'?voteButtons(s):'')+
@@ -689,12 +876,12 @@ function pickRow(s,kind){
 function list(incoming=false){
  const now=clock(),kind=incoming?incomingMode:'mine';
  const rows=(incoming?received:picks).filter(s=>s.start>now).sort((a,b)=>a.start.localeCompare(b.start));
- const stale=incoming&&received.length!==rows.length;
+ const stale=incoming&&(missingNight||received.length!==rows.length);
  if(!incoming)picks=rows;
  const intro={plan:'Mark what works, then copy the reply link below. Only marked choices go back.',reply:'Here are the responses. Choose one to send a final plan.',go:'Here’s the plan. Check bookings and add the stops to your calendar.',mine:offline?'Copy the message below to compare times.':'Send your shortlist to a friend, or choose one outing for a final plan.'};
  const title={plan:'Shared plan',reply:'Friend’s choices',go:'The plan',mine:'My picks'};
  shareRows=rows;
- modal(title[kind],'<p>'+intro[kind]+'</p>'+(stale?'<p>Past times have been hidden.</p>':'')+
+ modal(title[kind],'<p>'+intro[kind]+'</p>'+(stale?'<p>Some choices expired or are unavailable. Ask for an updated plan.</p>':'')+
  (rows.length?(overlap(rows)?'<p class="warning">Some time windows overlap. Check the times before combining them.</p>':'')+rows.map(s=>pickRow(s,kind)).join('')+
  (['mine','go'].includes(kind)&&rows.length>1?'<button class="full" data-batch>Download all calendar entries</button>':'')+
  (['plan','mine'].includes(kind)?'<div id="send"></div>':''):'<p class="empty">'+(incoming?'No upcoming times in this link. Ask for a fresh list.':'Open an outing and choose a time to start.')+'</p>')+
@@ -726,6 +913,8 @@ function incoming(){
    }
   }
  }
+ missingNight=[incomingMode,...(incomingMode==='reply'?['maybe','pass']:[])].some(name=>
+  (params.get(name)||'').split(',').some(key=>/^n\d/.test(key)&&!received.some(s=>s.key===key)));
  list(true);
 }
 function decide(key){
@@ -777,6 +966,8 @@ for(const id of ['day','when','area','kind','cost'])$(id).onchange=()=>{
  render();
  if(id==='when'&&$('when').value==='pick')try{$('day').showPicker()}catch{}
 };
+const nightFilters=['nightArea','nightKind','nightDate','nightCap'];
+for(const id of nightFilters)$(id).onchange=render;
 $('search').oninput=render;
 document.addEventListener('click',async event=>{
  const b=event.target.closest('button');
@@ -794,6 +985,8 @@ document.addEventListener('click',async event=>{
   if(flags.has('star'))render();
   else for(const st of document.querySelectorAll('[data-star]'))if(st.dataset.star===a.star){st.setAttribute('aria-pressed',stars.has(a.star));st.textContent=stars.has(a.star)?'★':'☆'}
  }
+ if(a.night)openNight(a.night);
+ if('nightreset' in a){for(const id of nightFilters)$(id).value='';render()}
  if(a.pair)duo(a.pair);
  if('pairadd' in a){
   const extra=pairRows.filter(s=>!picks.some(x=>x.key===s.key));
@@ -819,6 +1012,11 @@ document.addEventListener('click',async event=>{
   if(!existing)selectedList.push(a.vote);
   for(const btn of b.parentElement.children)btn.setAttribute('aria-pressed',choices[btn.dataset.choice].includes(a.vote));
   updateShare();
+ }
+ if('copy' in a||'share' in a||'batch' in a||a.ics){
+  if(shareRows.some(s=>s.legs&&s.start<=clock())&&mode!=='duo'&&mode!=='details'){
+   box.close();render();toast('A plan has expired. Pick a fresh time.');return;
+  }
  }
  if('copy' in a||'share' in a){
   const input=$(a.copy||'url'),feedback=$('feedback');
