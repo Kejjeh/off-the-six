@@ -49,7 +49,7 @@ function readNight(key,now){
  const s=nightPlan(venue,e,d,hhmm.slice(0,2)+':'+hhmm.slice(2),now);
  if(s?.key===key)return s;
 }
-function nightOptions(now,day='',{area,kind,cap}={}){
+function nightOptions(now,day='',{area,kind,cap,earliest,activity}={}){
  const today=now.slice(0,10),rows=[];
  if(day&&(!/^20\d\d-\d\d-\d\d$/.test(day)||isNaN(+stamp(day))||shift(day,0)!==day))return rows;
  const dates=day?[day]:Array.from({length:7},(_,i)=>shift(today,i));
@@ -57,12 +57,12 @@ function nightOptions(now,day='',{area,kind,cap}={}){
   if((area&&venue.area!==area)||(kind&&venue.offer.kind!==kind))continue;
   for(const event of Object.keys(venue.activities)){
    const e=nightEvents.get(event);
-   if(!e)continue;
+   if(!e||(activity&&(e.listing?'Shows':e.type)!==activity))continue;
    // Closest upcoming choice per pairing. Picking a day reveals every compatible time.
    next:for(const d of dates){
     for(const t of ranges(e,d)){
      const s=nightPlan(venue,e,d,t,now);
-     if(!s||(cap&&(s.cost===null||s.cost>Number(cap))))continue;
+     if(!s||(earliest&&s.t<earliest)||(cap&&(s.cost===null||s.cost>Number(cap))))continue;
      rows.push(s);
      if(!day)break next;
     }

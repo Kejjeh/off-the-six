@@ -141,7 +141,11 @@ function drawNights(now){
  const today=now.slice(0,10),last=nightVenues.map(v=>shift(v.checked_on,30)).sort().at(-1);
  $('nightDate').min=today;
  $('nightDate').max=last;
- const rows=nightOptions(now,$('nightDate').value,{area:$('nightArea').value,kind:$('nightKind').value,cap:$('nightCap').value});
+ const day=$('nightDate').value;
+ const rows=nightOptions(now,day,{
+  area:$('nightArea').value,kind:$('nightKind').value,cap:$('nightCap').value,
+  earliest:$('nightEarliest').value,activity:$('nightActivity').value
+ });
  $('nightCount').textContent=rows.length+' plan'+(rows.length===1?'':'s')+' · Base includes one item and listed admission. Extras, tax and tip vary. A price cap hides unknown fees.';
  $('results').innerHTML=rows.length?'<div class="duogrid nights">'+rows.map(s=>{
   const saved=picks.some(p=>p.key===s.key);
@@ -149,7 +153,9 @@ function drawNights(now){
    timeline(s,false)+'<div class="row"><strong>'+nightPrice(s)+'</strong><button class="open" data-night="'+s.key+'" aria-label="View '+esc(s.e.place+' and '+s.legs[1].e.title)+'">'+(saved?'✓ Saved':'See plan →')+'</button></div></article>';
  }).join('')+'</div>':'<div class="empty"><h3>'+(today>last?'Offers need a fresh check':'No matching pair')+'</h3><p class="hint">'+
   (today>last?'The last reviewed window ended '+last+'. Browse individual outings while menus are refreshed.':'Try another date or clear your filters. Holiday dates and offers beyond '+last+' are excluded.')+
-  '</p><button data-view="browse">Explore outings</button></div>';
+  '</p><div class="nightRecovery">'+
+  (today<=last?((day?'<button data-nightweek>Next 7 days</button>':'')+'<button data-nightreset>Clear filters</button>'):'')+
+  '<button data-view="browse">Explore outings</button></div></div>';
 }
 function openNight(key){
  const s=readNight(key,clock());
@@ -343,7 +349,7 @@ for(const id of ['day','when','area','kind','cost'])$(id).onchange=()=>{
  render();
  if(id==='when'&&$('when').value==='pick')try{$('day').showPicker()}catch{}
 };
-const nightFilters=['nightArea','nightKind','nightDate','nightCap'];
+const nightFilters=['nightDate','nightEarliest','nightArea','nightKind','nightActivity','nightCap'];
 for(const id of nightFilters)$(id).onchange=render;
 $('search').oninput=render;
 document.addEventListener('click',async event=>{
@@ -363,7 +369,11 @@ document.addEventListener('click',async event=>{
   else for(const st of document.querySelectorAll('[data-star]'))if(st.dataset.star===a.star){st.setAttribute('aria-pressed',stars.has(a.star));st.textContent=stars.has(a.star)?'★':'☆'}
  }
  if(a.night)openNight(a.night);
- if('nightreset' in a){for(const id of nightFilters)$(id).value='';render()}
+ if('nightreset' in a||'nightweek' in a){
+  for(const id of ('nightweek' in a?['nightDate']:nightFilters))$(id).value='';
+  render();
+  $('nightDate').focus();
+ }
  if(a.pair)duo(a.pair);
  if('pairadd' in a){
   const extra=pairRows.filter(s=>!picks.some(x=>x.key===s.key));

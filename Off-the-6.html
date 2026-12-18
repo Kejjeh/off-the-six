@@ -202,7 +202,10 @@ textarea{width:100%;font:inherit;font-size:16px;padding:10px;resize:vertical;bor
 }
 
 /* Night out */
-.nightControls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nightControls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.nightControls label{min-width:0}
+#results .nightRecovery{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:1130px){.nightControls{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .nightControls select,.nightControls input{background:#fff;margin-bottom:0;min-height:46px}
 #nightCount{color:var(--muted);font-size:14px;margin-top:15px}
 #nightBar .row button{min-width:66px}
@@ -224,8 +227,8 @@ textarea{width:100%;font:inherit;font-size:16px;padding:10px;resize:vertical;bor
 .nightPick .track p{font-size:14px}
 @media(max-width:740px){
  .nightControls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .nightControls label{min-width:0}
  .nightControls select,.nightControls input{padding:7px 5px}
+ @media(max-width:360px){.nightControls{grid-template-columns:1fr}}
  .track>div{grid-template-columns:62px minmax(0,1fr)}
  .track strong{font-size:17px}
  #views button{font-size:clamp(11px,3.3vw,14px)}
@@ -262,11 +265,13 @@ textarea{width:100%;font:inherit;font-size:16px;padding:10px;resize:vertical;bor
 <div id="duobar" hidden><h2>Two stops, one plan</h2><p>Choose a pair and a day. The times are suggestions unless a specific session is listed. You’ll find booking links inside.</p></div>
 <section id="nightBar" aria-labelledby="nightHeading" hidden>
 <div class="row"><h2 id="nightHeading">Start with a bite or a drink</h2><button data-nightreset>Reset</button></div>
-<p class="hint">See the next match for each pair this week, or pick a date for all start times. Plans allow 45 minutes at the first stop.</p>
+<p class="hint">See the next match for each pair over the next 7 days, or pick a date for all matching times. Meet at the first stop for 45 minutes. All times are in New York.</p>
 <div class="nightControls">
 <label>Date in NYC<input type="date" id="nightDate"></label>
+<label>Earliest meetup<input type="time" id="nightEarliest"></label>
 <label>Start near<select id="nightArea"><option value="">All areas</option><option>Upper East Side</option><option>Midtown</option><option>East Village</option><option>Gramercy</option></select></label>
 <label>First stop<select id="nightKind"><option value="">Food or drink</option><option value="food">Food</option><option value="drink">Drinks</option></select></label>
+<label>Activity<select id="nightActivity"><option value="">Any activity</option><option value="Games">Games &amp; trivia</option><option value="Food">Cooking</option><option value="Dance">Dance</option><option value="Shows">Live shows</option><option value="Sports">Sports</option></select></label>
 <label>Base per person<select id="nightCap"><option value="">Any price</option><option value="15">Up to $15</option><option value="25">Up to $25</option><option value="50">Up to $50</option><option value="75">Up to $75</option></select></label>
 </div>
 <p id="nightCount" role="status"></p>
@@ -594,7 +599,7 @@ function readNight(key,now){
  const s=nightPlan(venue,e,d,hhmm.slice(0,2)+':'+hhmm.slice(2),now);
  if(s?.key===key)return s;
 }
-function nightOptions(now,day='',{area,kind,cap}={}){
+function nightOptions(now,day='',{area,kind,cap,earliest,activity}={}){
  const today=now.slice(0,10),rows=[];
  if(day&&(!/^20\d\d-\d\d-\d\d$/.test(day)||isNaN(+stamp(day))||shift(day,0)!==day))return rows;
  const dates=day?[day]:Array.from({length:7},(_,i)=>shift(today,i));
@@ -602,12 +607,12 @@ function nightOptions(now,day='',{area,kind,cap}={}){
   if((area&&venue.area!==area)||(kind&&venue.offer.kind!==kind))continue;
   for(const event of Object.keys(venue.activities)){
    const e=nightEvents.get(event);
-   if(!e)continue;
+   if(!e||(activity&&(e.listing?'Shows':e.type)!==activity))continue;
    // Closest upcoming choice per pairing. Picking a day reveals every compatible time.
    next:for(const d of dates){
     for(const t of ranges(e,d)){
      const s=nightPlan(venue,e,d,t,now);
-     if(!s||(cap&&(s.cost===null||s.cost>Number(cap))))continue;
+     if(!s||(earliest&&s.t<earliest)||(cap&&(s.cost===null||s.cost>Number(cap))))continue;
      rows.push(s);
      if(!day)break next;
     }
@@ -766,7 +771,11 @@ function drawNights(now){
  const today=now.slice(0,10),last=nightVenues.map(v=>shift(v.checked_on,30)).sort().at(-1);
  $('nightDate').min=today;
  $('nightDate').max=last;
- const rows=nightOptions(now,$('nightDate').value,{area:$('nightArea').value,kind:$('nightKind').value,cap:$('nightCap').value});
+ const day=$('nightDate').value;
+ const rows=nightOptions(now,day,{
+  area:$('nightArea').value,kind:$('nightKind').value,cap:$('nightCap').value,
+  earliest:$('nightEarliest').value,activity:$('nightActivity').value
+ });
  $('nightCount').textContent=rows.length+' plan'+(rows.length===1?'':'s')+' · Base includes one item and listed admission. Extras, tax and tip vary. A price cap hides unknown fees.';
  $('results').innerHTML=rows.length?'<div class="duogrid nights">'+rows.map(s=>{
   const saved=picks.some(p=>p.key===s.key);
@@ -774,7 +783,9 @@ function drawNights(now){
    timeline(s,false)+'<div class="row"><strong>'+nightPrice(s)+'</strong><button class="open" data-night="'+s.key+'" aria-label="View '+esc(s.e.place+' and '+s.legs[1].e.title)+'">'+(saved?'✓ Saved':'See plan →')+'</button></div></article>';
  }).join('')+'</div>':'<div class="empty"><h3>'+(today>last?'Offers need a fresh check':'No matching pair')+'</h3><p class="hint">'+
   (today>last?'The last reviewed window ended '+last+'. Browse individual outings while menus are refreshed.':'Try another date or clear your filters. Holiday dates and offers beyond '+last+' are excluded.')+
-  '</p><button data-view="browse">Explore outings</button></div>';
+  '</p><div class="nightRecovery">'+
+  (today<=last?((day?'<button data-nightweek>Next 7 days</button>':'')+'<button data-nightreset>Clear filters</button>'):'')+
+  '<button data-view="browse">Explore outings</button></div></div>';
 }
 function openNight(key){
  const s=readNight(key,clock());
@@ -968,7 +979,7 @@ for(const id of ['day','when','area','kind','cost'])$(id).onchange=()=>{
  render();
  if(id==='when'&&$('when').value==='pick')try{$('day').showPicker()}catch{}
 };
-const nightFilters=['nightArea','nightKind','nightDate','nightCap'];
+const nightFilters=['nightDate','nightEarliest','nightArea','nightKind','nightActivity','nightCap'];
 for(const id of nightFilters)$(id).onchange=render;
 $('search').oninput=render;
 document.addEventListener('click',async event=>{
@@ -988,7 +999,11 @@ document.addEventListener('click',async event=>{
   else for(const st of document.querySelectorAll('[data-star]'))if(st.dataset.star===a.star){st.setAttribute('aria-pressed',stars.has(a.star));st.textContent=stars.has(a.star)?'★':'☆'}
  }
  if(a.night)openNight(a.night);
- if('nightreset' in a){for(const id of nightFilters)$(id).value='';render()}
+ if('nightreset' in a||'nightweek' in a){
+  for(const id of ('nightweek' in a?['nightDate']:nightFilters))$(id).value='';
+  render();
+  $('nightDate').focus();
+ }
  if(a.pair)duo(a.pair);
  if('pairadd' in a){
   const extra=pairRows.filter(s=>!picks.some(x=>x.key===s.key));

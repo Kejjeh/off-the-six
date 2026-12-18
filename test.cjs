@@ -51,6 +51,27 @@ function check(){
  assert.equal(trip.start,'2026-12-22T18:00');
  assert.equal(trip.gap,75);
  assert.equal(trip.cost,12);
+ // The first stop controls the cutoff. A later session can rescue the same pairing.
+ const cooking=nightOptions(friday,'',{activity:'Food',earliest:'17:30'});
+ assert.equal(cooking.length,1);
+ assert.equal(cooking[0].start,'2026-12-18T18:00');
+ assert.equal(cooking[0].legs[1].key,'pasta_2026-12-18_2000');
+ assert.equal(nightOptions(friday,tuesday,{activity:'Games',earliest:'18:00'})[0].key,trip.key);
+ assert.equal(nightOptions(friday,tuesday,{earliest:'18:01'}).length,0);
+ const shows=nightOptions(friday,'',{activity:'Shows'});
+ assert.deepEqual(shows.map(s=>s.legs[1].e.id).sort(),['astor','gramercy','irving']);
+ assert.equal(nightOptions(friday,'',{activity:'Shows',cap:75}).length,0);
+ for(const activity of ['Games','Sports','Dance','Food','Shows']){
+  const expected=Array.from({length:7},(_,i)=>nightOptions(friday,shift('2026-12-18',i))).flat()
+   .filter(s=>s.t>='16:30'&&(s.legs[1].e.listing?'Shows':s.legs[1].e.type)===activity);
+  const pairs=new Set(),first=expected.filter(s=>{
+   const key=s.venue.id+'_'+s.legs[1].e.id;
+   if(pairs.has(key))return false;
+   pairs.add(key);return true;
+  });
+  assert.ok(first.length);
+  assert.deepEqual(nightOptions(friday,'',{activity,earliest:'16:30'}).map(s=>s.key),first.map(s=>s.key));
+ }
  assert.ok(!nightOptions(friday,'2026-12-25').length);
  assert.ok(!nightOptions(friday,'2026-12-31').length);
  assert.ok(!nightOptions(friday,'2027-01-15').length);
@@ -125,6 +146,11 @@ function checkApp(){
  $('nightKind').value='drink';$('nightCap').value='15';render();
  assert.ok($('results').innerHTML.includes('Caledonia'));
  assert.ok(!$('results').innerHTML.includes('PingPod')&&!$('results').innerHTML.includes('Aunt Jake'));
+ $('nightActivity').value='Shows';$('nightEarliest').value='17:00';render();
+ assert.match($('results').innerHTML,/No matching pair/);
+ assert.match($('results').innerHTML,/data-nightreset/);
+ $('nightActivity').value='Games';$('nightEarliest').value='18:00';render();
+ assert.match($('results').innerHTML,/Caledonia/);
  const trip=nightOptions(clock(),$('nightDate').value).find(n=>n.legs[1].e.id==='trivia');
  openNight(trip.key);
  assert.ok($('send').innerHTML.includes('#go='+trip.key));

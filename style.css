@@ -192,7 +192,10 @@ textarea{width:100%;font:inherit;font-size:16px;padding:10px;resize:vertical;bor
 }
 
 /* Night out */
-.nightControls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nightControls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.nightControls label{min-width:0}
+#results .nightRecovery{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:1130px){.nightControls{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .nightControls select,.nightControls input{background:#fff;margin-bottom:0;min-height:46px}
 #nightCount{color:var(--muted);font-size:14px;margin-top:15px}
 #nightBar .row button{min-width:66px}
@@ -214,8 +217,8 @@ textarea{width:100%;font:inherit;font-size:16px;padding:10px;resize:vertical;bor
 .nightPick .track p{font-size:14px}
 @media(max-width:740px){
  .nightControls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .nightControls label{min-width:0}
  .nightControls select,.nightControls input{padding:7px 5px}
+ @media(max-width:360px){.nightControls{grid-template-columns:1fr}}
  .track>div{grid-template-columns:62px minmax(0,1fr)}
  .track strong{font-size:17px}
  #views button{font-size:clamp(11px,3.3vw,14px)}
