@@ -684,7 +684,9 @@ function render(){
  $('browseFilters').hidden=duos||night;
  $('heading').textContent=weekly?'Seven days':view==='route'?'Explore by stop':'Explore outings';
  $('count').textContent=picks.filter(s=>s.start>now).length;
- $('review').textContent='Listings reviewed '+stamp(reviewed).toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'})+'. Future repeats are projected from regular schedules. Confirm holiday changes and ticket availability.';
+ $('review').textContent='Regular activities reviewed '+stamp(reviewed).toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'})+
+  '. Future repeats are projected from regular schedules. '+(night?'Night out menus checked December 15, 2026. Ticket listings captured December 17, 2026 (NYC). ':'')+
+  'Confirm holiday changes and ticket availability.'
  for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.view===view);
  for(const b of $('quick').children)b.setAttribute('aria-pressed',flags.has(b.dataset.filter));
  for(const b of $('topics').children)b.setAttribute('aria-pressed',b.dataset.topic===topic);
