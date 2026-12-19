@@ -59,7 +59,7 @@ function check(){
  assert.equal(nightOptions(friday,tuesday,{activity:'Games',earliest:'18:00'})[0].key,trip.key);
  assert.equal(nightOptions(friday,tuesday,{earliest:'18:01'}).length,0);
  const shows=nightOptions(friday,'',{activity:'Shows'});
- assert.deepEqual(shows.map(s=>s.legs[1].e.id).sort(),['astor','gramercy','irving']);
+ assert.deepEqual(shows.map(s=>s.legs[1].e.id).sort(),['goldfish','irving']);
  assert.equal(nightOptions(friday,'',{activity:'Shows',cap:75}).length,0);
  for(const activity of ['Games','Sports','Dance','Food','Shows']){
   const expected=Array.from({length:7},(_,i)=>nightOptions(friday,shift('2026-12-18',i))).flat()
@@ -79,7 +79,25 @@ function check(){
  assert.ok(!nightOptions('2027-01-15T09:00').length);
  assert.ok(!nightOptions(friday,'2026-12-19').some(s=>s.venue.id==='emmy-squared-ues-hh'));
  assert.ok(!nightOptions(friday,'2026-12-18',{cap:25}).some(s=>s.cost===null||s.cost>25));
- assert.ok(nightOptions(friday,'2026-12-18').some(s=>s.legs[1].e.place==='Gramercy Theatre'&&s.cost===null));
+ assert.equal(nightOptions(friday,'2026-12-18',{activity:'Shows'}).length,0);
+ assert.equal(nightOptions('2026-12-17T23:59','2026-12-19',{activity:'Shows'}).length,0);
+ assert.equal(nightOptions('2026-12-20T17:00','',{activity:'Shows'}).length,0);
+ const moved=nightOptions(friday,'2026-12-20',{activity:'Shows'});
+ assert.equal(moved.length,1);
+ assert.equal(moved[0].legs[1].e.listing,'ticketmaster:k7vGF_KpjZJac');
+ assert.equal(moved[0].legs[1].e.place,'Irving Plaza Powered By Verizon 5G');
+ assert.equal(moved[0].legs[1].start,'2026-12-20T18:30');
+ assert.equal(moved[0].cost,null);
+ assert.match(nightText(moved[0]),/NYC Events snapshot 2026-12-18/);
+ assert.equal(nightOptions(friday,'2026-12-20',{area:'Gramercy'}).length,0);
+ const games=nightOptions(friday,'2026-12-21',{area:'Gramercy'});
+ assert.equal(games.length,1);
+ assert.equal(games[0].legs[1].e.id,'dnd');
+ assert.equal(games[0].legs[0].finish,'17:45');
+ assert.equal(games[0].gap,75);
+ for(const d of ['2026-12-24','2026-12-25','2026-12-31','2027-01-01']){
+  assert.equal(nightOptions(friday,d).length,0);
+ }
  assert.ok(nightOptions(friday,'2026-12-19',{kind:'food'}).some(s=>s.legs[1].e.title.includes('Amorphis')));
  assert.equal(readKeys(trip.key,trip.start).length,0);
  assert.equal(readKeys(trip.key+'x',friday).length,0);
@@ -160,7 +178,7 @@ function checkApp(){
  assert.equal((body.innerHTML.match(/data-vote=/g)||[]).length,3);
  maybe=[trip.key];updateShare();
  assert.ok($('send').innerHTML.includes('maybe='+trip.key));
- location.hash='#go='+trip.key.replace('n261218a','n261217a');incoming();
+ location.hash='#go='+trip.key.replace(nightRevision,'n261218a');incoming();
  assert.equal(received.length,0);
  clock=()=> '2027-01-15T09:00';render();
  assert.ok($('results').innerHTML.includes('Offers need a fresh check'));
