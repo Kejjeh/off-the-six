@@ -38,9 +38,14 @@ function valid(s){
  if(e.id==='market'&&t==='09:30')return available(e,d);
  return available(e,d)&&(/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t))&&((flex(e)&&!e.times&&t>='06:00'&&t<='23:00')||ranges(e,d).includes(t));
 }
-function readKeys(raw){
+function readKeys(raw,now){
  const slots=[];
  for(const key of new Set(String(raw).slice(0,1500).split(','))){
+  if(/^n\d/.test(key)&&typeof readNight==='function'){
+   const s=readNight(key,now||clock());
+   if(s)slots.push(s);
+   continue;
+  }
   const m=/^([a-z]+)_(20\d\d-\d\d-\d\d)_(\d\d)(\d\d)$/.exec(key);
   if(!m)continue;
   const e=events.find(e=>e.id===m[1]),d=m[2];
@@ -80,7 +85,7 @@ function utc(local){
  return adjusted.toISOString().replace(/[-:]/g,'').replace('.000','');
 }
 const address=e=>e.address+(e.id==='bronx'?', NY':', New York, NY');
-const source=s=>s.e.series&&s.label==='Usual schedule'?s.e.series:s.e.url;
+const source=s=>s.e.series&&s.label.startsWith('Usual schedule')?s.e.series:s.e.url;
 function calendar(s){
  const {e,d,start,key,label}=s;
  const escape=t=>t.replace(/([\\;,])/g,'\\$1').replace(/\n/g,'\\n');
@@ -102,7 +107,8 @@ const experiences={
 function activity(e){return experiences[e.id]||(e.own?'Self-guided':'Hosted')}
 function outdoors(e){return !indoor.includes(e.id)&&e.id!=='pantry'}
 function batchCalendar(rows){
- const entries=rows.map(s=>calendar(s).split('BEGIN:VEVENT')[1].split('END:VEVENT')[0]);
+ const unique=new Map(rows.flatMap(s=>s.legs||[s]).map(s=>[s.key,s]));
+ const entries=Array.from(unique.values()).map(s=>calendar(s).split('BEGIN:VEVENT')[1].split('END:VEVENT')[0]);
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Off the 6//NYC//EN',...entries.map(v=>'BEGIN:VEVENT'+v+'END:VEVENT'),'END:VCALENDAR',''].join('\r\n');
 }
 const combos=[
@@ -131,5 +137,5 @@ function overlap(rows){
  return rows.some((s,i)=>rows.some((other,j)=>i!==j&&s.d===other.d&&s.t<=other.t&&(s.t===other.t||s.finish&&s.finish>other.t)));
 }
 function planText(rows){
- return 'Which of these work for you? (NYC time)\n\n'+rows.map((s,i)=>(i+1)+'. '+s.e.title+' · '+display(s.d)+' '+hour(s.t)+' · '+s.label+'\n'+s.e.place+', '+s.e.address+' · '+(s.e.line||6)+' to '+s.e.stop+' · '+s.e.fee+'\n'+source(s)).join('\n\n');
+ return 'Which of these work for you? (NYC time)\n\n'+rows.map((s,i)=>(i+1)+'. '+(s.legs?nightText(s):s.e.title+' · '+display(s.d)+' '+hour(s.t)+' · '+s.label+'\n'+s.e.place+', '+s.e.address+' · '+(s.e.line||6)+' to '+s.e.stop+' · '+s.e.fee+'\n'+source(s))).join('\n\n');
 }

@@ -2,8 +2,8 @@
 const fs=require('node:fs'),vm=require('node:vm');
 const get=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const put=(file,s)=>fs.writeFileSync(file,s.trimEnd()+'\n');
-const js=['events.js','planner.js','app.js'].map(get);
-const versioned=get('index.html').replace(/(href|src)="(style\.css|app\.js|planner\.js|events\.js)(?:\?v=[a-f0-9]+)?"/g,(_,attr,file)=>{
+const js=['events.js','planner.js','night.js','app.js'].map(get);
+const versioned=get('index.html').replace(/(href|src)="(style\.css|app\.js|planner\.js|night\.js|events\.js)(?:\?v=[a-f0-9]+)?"/g,(_,attr,file)=>{
  const hash=require('node:crypto').createHash('sha256').update(get(file)).digest('hex').slice(0,12);
  return attr+'="'+file+'?v='+hash+'"';
 });

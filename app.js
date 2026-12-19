@@ -30,9 +30,10 @@ function storePlan(){
  render();
 }
 const flags=new Set(),starKey='off-six.stars.1',stars=new Set();
-let modalHash='';
+let modalHash='',missingNight=false;
 const startParams=new URLSearchParams(location.search);
-let view=['week','route','duos'].includes(startParams.get('view'))?startParams.get('view'):'browse',weekOffset=0,agendaDate='',incomingMode='',maybe=[],declined=[],pairRows=[],pairChoices=[],shareRows=[];
+let view=['week','route','duos','night','browse'].includes(startParams.get('view'))?startParams.get('view'):
+ (document.documentElement.hasAttribute('data-portable')&&nightOptions(clock()).length?'night':'browse'),weekOffset=0,agendaDate='',incomingMode='',maybe=[],declined=[],pairRows=[],pairChoices=[],shareRows=[];
 const offline=location.protocol==='file:'||document.documentElement.hasAttribute('data-portable');
 try{for(const id of (localStorage.getItem(starKey)||'').split(','))if(events.some(e=>e.id===id))stars.add(id)}catch{}
 function star(e){
@@ -52,16 +53,21 @@ function render(){
  $('day').hidden=when!=='pick';
  $('weekbar').hidden=!weekly;
  $('duobar').hidden=!duos;
- $('quick').hidden=duos;
- $('browseFilters').hidden=duos;
+ const night=view==='night';
+ $('nightBar').hidden=!night;
+ $('quick').hidden=duos||night;
+ $('browseFilters').hidden=duos||night;
  $('heading').textContent=weekly?'Seven days':view==='route'?'Explore by stop':'Explore outings';
  $('count').textContent=picks.filter(s=>s.start>now).length;
- $('review').textContent='Listings reviewed '+stamp(reviewed).toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'})+'. Future repeats are projected from regular schedules. Confirm holiday changes and ticket availability.';
+ $('review').textContent='Regular activities reviewed '+stamp(reviewed).toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'})+
+  '. Future repeats are projected from regular schedules. '+(night?'Night out menus checked December 15, 2026. Ticket listings captured December 18, 2026 (NYC). ':'')+
+  'Confirm holiday changes and ticket availability.'
  for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.view===view);
  for(const b of $('quick').children)b.setAttribute('aria-pressed',flags.has(b.dataset.filter));
  for(const b of $('topics').children)b.setAttribute('aria-pressed',b.dataset.topic===topic);
  visible=[];
- $('stats').hidden=duos;
+ $('stats').hidden=duos||night;
+ if(night){drawNights(now);return}
  if(duos){drawCombos(now);return}
  for(const e of events){
   if(topic!=='All'&&e.type!==topic)continue;
@@ -111,6 +117,63 @@ function routeView(){
   if(!rows.length)return '';
   return '<section class="agenda station"><h3>'+route(rows[0].e).split(' <span class="walk">')[0]+' <small>· '+rows.length+' nearby</small></h3>'+rows.map(v=>rowSlot(v.slots[0],true)).join('')+'</section>';
  }).join('');
+}
+function nightPrice(s){
+ return s.cost===null?nightMoney(s.venue.offer.price)+' + activity':'From '+nightMoney(s.cost);
+}
+function timeline(s,details){
+ const [a,b]=s.legs,v=s.venue;
+ const first=esc(v.offer.item)+' · '+nightMoney(v.offer.price)+(v.where?' · '+esc(v.where):'')+(v.notes?' · '+esc(v.notes):'');
+ const second=esc(b.e.place)+' · '+esc(b.e.fee);
+ const link=(url,title)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+title+' ↗</a>';
+ const food='https://kejjeh.github.io/nyc-food/p/?id='+encodeURIComponent(v.place_id);
+ const maps='https://www.google.com/maps/dir/?api=1&travelmode=walking&origin='+encodeURIComponent(address(a.e))+'&destination='+encodeURIComponent(address(b.e));
+ return '<div class="track"><div><time>'+hour(a.t)+'</time><div><strong>'+esc(v.restaurant)+'</strong><small>'+first+'</small>'+
+  (details?'<small>'+esc(v.address)+' · Offer '+hour(v.start)+'–'+hour(v.end)+'</small><small>NYC Deals · Menu checked '+v.checked_on+'</small><div class="nightLinks">'+link(v.proof_url,'Menu')+link(food,'NYC Food')+'</div>':'')+
+  '</div></div><div class="gap"><time>'+hour(a.finish)+'</time><div>Leave · '+s.gap+' min for travel and check-in'+(details?'<div class="nightLinks">'+link(maps,'Check the walk')+'</div>':'')+'</div></div>'+
+  '<div><time>'+hour(b.t)+'</time><div><strong>'+esc(b.e.title)+'</strong><small>'+second+'</small>'+
+  (details?(b.e.listing?'':'<small>'+esc(b.e.address)+' · '+esc(b.e.stop)+' station</small>')+
+   '<small>'+esc(b.label.split(' · ')[0])+' · '+esc(b.label.split(' · ').at(-1))+'</small><p>'+esc(b.e.note)+'</p>'+
+   '<div class="nightLinks">'+link(source(b),b.e.listing?'Ticketmaster':'Check activity')+'</div>':
+   '<small>'+esc(b.label.split(' · ')[0])+'</small>')+'</div></div></div>';
+}
+function drawNights(now){
+ const today=now.slice(0,10),last=nightVenues.map(v=>shift(v.checked_on,30)).sort().at(-1);
+ $('nightDate').min=today;
+ $('nightDate').max=last;
+ const day=$('nightDate').value;
+ const rows=nightOptions(now,day,{
+  area:$('nightArea').value,kind:$('nightKind').value,cap:$('nightCap').value,
+  earliest:$('nightEarliest').value,activity:$('nightActivity').value
+ });
+ $('nightCount').textContent=rows.length+' plan'+(rows.length===1?'':'s')+' · Base includes one item and listed admission. Extras, tax and tip vary. A price cap hides unknown fees.';
+ $('results').innerHTML=rows.length?'<div class="duogrid nights">'+rows.map(s=>{
+  const saved=picks.some(p=>p.key===s.key);
+  return '<article class="duo"><div class="row"><span class="tag">'+esc(s.venue.area)+'</span><b>'+display(s.d)+'</b></div>'+
+   timeline(s,false)+'<div class="row"><strong>'+nightPrice(s)+'</strong><button class="open" data-night="'+s.key+'" aria-label="View '+esc(s.e.place+' and '+s.legs[1].e.title)+'">'+(saved?'✓ Saved':'See plan →')+'</button></div></article>';
+ }).join('')+'</div>':'<div class="empty"><h3>'+(today>last?'Offers need a fresh check':'No matching pair')+'</h3><p class="hint">'+
+  (today>last?'The last reviewed window ended '+last+'. Browse individual outings while menus are refreshed.':'Try another date or clear your filters. Holiday dates and offers beyond '+last+' are excluded.')+
+  '</p><div class="nightRecovery">'+
+  (today<=last?((day?'<button data-nightweek>Next 7 days</button>':'')+'<button data-nightreset>Clear filters</button>'):'')+
+  '<button data-view="browse">Explore outings</button></div></div>';
+}
+function openNight(key){
+ const s=readNight(key,clock());
+ if(!s){render();toast('This plan has expired. Choose a new time.');return}
+ shareRows=[s];
+ modal('Your night out',pickRow(s,'night')+'<div id="send"></div>','final');
+ updateShare();
+}
+function nightPick(s,kind,label){
+ const saved=picks.some(x=>x.key===s.key);
+ return '<div class="pick nightPick">'+(label?'<span class="tag">'+label+'</span>':'')+
+  '<div class="row"><strong>'+display(s.d)+' · '+s.d.slice(0,4)+'</strong><b class="fee">'+nightPrice(s)+'</b></div>'+
+  timeline(s,true)+'<p class="hint">One item plus base admission when known. Confirm prices, hours, seats and the route. Nothing is booked.'+
+  (!s.legs[1].finish&&!s.legs[1].e.listing?' Calendar holds one hour for the activity.':'')+'</p>'+
+  (kind==='plan'?voteButtons(s):'')+
+  (kind==='final'?'':'<button class="primary" data-toggle="'+s.key+'">'+(saved?'Remove from My picks':'Save both stops')+'</button> ')+
+  '<button data-ics="'+s.key+'">Calendar · 2 stops</button> '+
+  (kind==='mine'||kind==='reply'?'<button data-final="'+s.key+'">Choose this</button>':'')+'</div>';
 }
 function drawCombos(now){
  const choices=combos.map(c=>({c,legs:paired(c,now)[0]})).filter(v=>v.legs).sort((a,b)=>a.legs[0].start.localeCompare(b.legs[0].start));
@@ -170,6 +233,10 @@ function detail(id,key){
   const ok=selected.d&&valid(selected)&&selected.start>clock();
   const saved=picks.some(s=>s.key===selected.key);
   $('decision').innerHTML=ok?'<p class="hint">'+selected.label+' · '+(flexible?'Verify this slot with the venue.':selected.label==='Usual schedule'?'Projected from a repeating schedule. Confirm before leaving.':'Check availability.')+(e.end?'':' Calendar holds one hour.')+'</p>'+actions(selected)+'<button class="primary full" data-add>'+(saved?'Remove this pick':'+ Add to my picks')+'</button>':'<p role="alert">Choose an available future date and time. Check the organizer for exceptions.</p>';
+  if(ok){
+   const match=nightOptions(clock(),selected.d).find(s=>s.legs[1].key===selected.key);
+   if(match)$('decision').innerHTML+='<button class="full" data-night="'+match.key+'">Start at '+esc(match.e.place)+' · '+hour(match.t)+' →</button>';
+  }
  }
  for(const control of body.querySelectorAll('input,select'))control.onchange=change;
  change();
@@ -182,6 +249,7 @@ function voteButtons(s){
 function pickRow(s,kind){
  const e=s.e,key=s.key;
  const label=kind==='reply'?(maybe.includes(key)?'Maybe':declined.includes(key)?'Pass':'Works for me'):'';
+ if(s.legs)return nightPick(s,kind,label);
  const linked=kind==='plan'||kind==='reply'||kind==='go';
  return '<div class="pick">'+(label?'<span class="tag">'+label+'</span>':'')+'<div class="row"><strong>'+e.title+'</strong><span class="fee">'+e.fee+'</span></div><p>'+fmt(s)+' · '+s.d.slice(0,4)+'</p><p>'+e.place+' · '+e.address+'</p><div class="route">'+route(e)+'</div><p class="hint">'+s.label+(s.finish?'':' · Calendar holds one hour')+'</p><details><summary>What to expect</summary><p>'+e.note+'</p></details>'+actions(s)+
  (kind==='plan'?voteButtons(s):'')+
@@ -191,12 +259,12 @@ function pickRow(s,kind){
 function list(incoming=false){
  const now=clock(),kind=incoming?incomingMode:'mine';
  const rows=(incoming?received:picks).filter(s=>s.start>now).sort((a,b)=>a.start.localeCompare(b.start));
- const stale=incoming&&received.length!==rows.length;
+ const stale=incoming&&(missingNight||received.length!==rows.length);
  if(!incoming)picks=rows;
  const intro={plan:'Mark what works, then copy the reply link below. Only marked choices go back.',reply:'Here are the responses. Choose one to send a final plan.',go:'Here’s the plan. Check bookings and add the stops to your calendar.',mine:offline?'Copy the message below to compare times.':'Send your shortlist to a friend, or choose one outing for a final plan.'};
  const title={plan:'Shared plan',reply:'Friend’s choices',go:'The plan',mine:'My picks'};
  shareRows=rows;
- modal(title[kind],'<p>'+intro[kind]+'</p>'+(stale?'<p>Past times have been hidden.</p>':'')+
+ modal(title[kind],'<p>'+intro[kind]+'</p>'+(stale?'<p>Some choices expired or are unavailable. Ask for an updated plan.</p>':'')+
  (rows.length?(overlap(rows)?'<p class="warning">Some time windows overlap. Check the times before combining them.</p>':'')+rows.map(s=>pickRow(s,kind)).join('')+
  (['mine','go'].includes(kind)&&rows.length>1?'<button class="full" data-batch>Download all calendar entries</button>':'')+
  (['plan','mine'].includes(kind)?'<div id="send"></div>':''):'<p class="empty">'+(incoming?'No upcoming times in this link. Ask for a fresh list.':'Open an outing and choose a time to start.')+'</p>')+
@@ -228,6 +296,8 @@ function incoming(){
    }
   }
  }
+ missingNight=[incomingMode,...(incomingMode==='reply'?['maybe','pass']:[])].some(name=>
+  (params.get(name)||'').split(',').some(key=>/^n\d/.test(key)&&!received.some(s=>s.key===key)));
  list(true);
 }
 function decide(key){
@@ -279,6 +349,8 @@ for(const id of ['day','when','area','kind','cost'])$(id).onchange=()=>{
  render();
  if(id==='when'&&$('when').value==='pick')try{$('day').showPicker()}catch{}
 };
+const nightFilters=['nightDate','nightEarliest','nightArea','nightKind','nightActivity','nightCap'];
+for(const id of nightFilters)$(id).onchange=render;
 $('search').oninput=render;
 document.addEventListener('click',async event=>{
  const b=event.target.closest('button');
@@ -295,6 +367,12 @@ document.addEventListener('click',async event=>{
   try{localStorage.setItem(starKey,[...stars].join(','))}catch{toast('Favorites last until you reload this page.')}
   if(flags.has('star'))render();
   else for(const st of document.querySelectorAll('[data-star]'))if(st.dataset.star===a.star){st.setAttribute('aria-pressed',stars.has(a.star));st.textContent=stars.has(a.star)?'★':'☆'}
+ }
+ if(a.night)openNight(a.night);
+ if('nightreset' in a||'nightweek' in a){
+  for(const id of ('nightweek' in a?['nightDate']:nightFilters))$(id).value='';
+  render();
+  $('nightDate').focus();
  }
  if(a.pair)duo(a.pair);
  if('pairadd' in a){
@@ -321,6 +399,11 @@ document.addEventListener('click',async event=>{
   if(!existing)selectedList.push(a.vote);
   for(const btn of b.parentElement.children)btn.setAttribute('aria-pressed',choices[btn.dataset.choice].includes(a.vote));
   updateShare();
+ }
+ if('copy' in a||'share' in a||'batch' in a||a.ics){
+  if(shareRows.some(s=>s.legs&&s.start<=clock())&&mode!=='duo'&&mode!=='details'){
+   box.close();render();toast('A plan has expired. Pick a fresh time.');return;
+  }
  }
  if('copy' in a||'share' in a){
   const input=$(a.copy||'url'),feedback=$('feedback');

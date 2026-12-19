@@ -12,6 +12,21 @@ Find a plan near the 6 train, especially on the Upper East Side. The 2 is includ
 
 Picks stay in this browser when local storage is available. A link contains outing IDs and times in the URL fragment. Anyone with the link can view those choices. Each link is a snapshot. There are no accounts, analytics scripts, live RSVPs or automated bookings.
 
+## Night out
+
+Open the local `Off-the-6.html` and choose **Night out**. The portable copy starts there while a pair is available. Select a date, starting neighborhood, food or drink and optional price cap. Open a card for both stops, evidence links and directions. Save both stops as one choice or copy a message. In the web build friends can vote on each pair as a unit. Calendar exports have a tentative entry per stop. Unknown end times use a one-hour placeholder.
+
+The suggested first stop lasts 45 minutes and ends at least 15 minutes before the menu window closes. The 45–75 minute gap leaves time for travel and check-in. Check the actual route and confirm the offer, seats and any admission with both venues. Prices include one listed item and the known base activity fee per person. Capped results exclude unknown or conditional fees. Tax, tips and extras may change the cost.
+
+### Updating this sample
+
+The browser reads an embedded, manually checked selection. It makes no background requests. Work from matching public revisions and recheck these sources before refreshing `night.js`.
+
+- [NYC Deals menus](https://github.com/Kejjeh/nyc-deals/blob/10a63990d600d16719459c8b19dd70dde0b462e8/docs/data.json) checked December 15, 2026. Require complete address, weekdays, start and end, proof link, dated check, priced item and place ID. Exclude [flagged offers](https://github.com/Kejjeh/nyc-deals/issues/2). The 30-day cutoff applies to the proposed night as well as today. The sample ends January 14, 2027.
+- Match the exact place ID to a profile in [NYC Food](https://github.com/Kejjeh/nyc-food/tree/44fcd5d8fbb7a62f3cc7eae7a599fbb05751baa8/docs/p/d). Link to that venue and its menu. Keep branch-specific conditions and payment notes.
+- Check [NYC Events](https://github.com/Kejjeh/nyc-events-dashboard/blob/4923aa90a6ac8021abc486f7f105be888553023f/public/data/events.json) by listing ID, venue and New York start time. The December 18 local snapshot includes two Ticketmaster listings at Irving Plaza on December 19 and 20. The Sunday show moved from Gramercy Theatre. Amelia’s offer is weekdays only, so its Monday pairing allows 75 minutes before the game, including the 30 minutes reserved for walk-in signup. Keep event dates exact. Regular activities use the schedules in `events.js`.
+- Review nearby pairings individually. Keep short venue codes unique, use a new `nightRevision` on every data or timing change and update dated fixtures. Old invitations must expire safely. Run `node test.cjs`, `node build.cjs`, `node --test tools/handoff/route.test.mjs` and `git diff --check`. Test web and standalone versions at phone and desktop sizes.
+
 ## Outing guide
 
 Winter 2026–27 edition, checked December 13. Follow the activity link to confirm availability. The station link opens transit directions to the venue. Walking times are approximate.

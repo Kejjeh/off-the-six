@@ -190,3 +190,36 @@ textarea{width:100%;font:inherit;font-size:16px;padding:10px;resize:vertical;bor
  .votes{flex-wrap:wrap}
  .votes button{font-size:12px}
 }
+
+/* Night out */
+.nightControls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.nightControls label{min-width:0}
+#results .nightRecovery{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:1130px){.nightControls{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.nightControls select,.nightControls input{background:#fff;margin-bottom:0;min-height:46px}
+#nightCount{color:var(--muted);font-size:14px;margin-top:15px}
+#nightBar .row button{min-width:66px}
+.track{margin:20px 0 0;flex:1;line-height:1.3;overflow-wrap:anywhere}
+.track>div{display:grid;grid-template-columns:70px minmax(0,1fr);position:relative}
+.track time{font-size:14px;font-weight:700;letter-spacing:-.02em;padding-top:2px;font-variant-numeric:tabular-nums}
+.track>div>div{padding-left:21px;position:relative}
+.track>div:not(:last-child)>div{border-left:2px solid #388267;padding-bottom:15px}
+.track>div>div:before{content:"";position:absolute;top:3px;left:-8px;width:10px;height:10px;border:3px solid #006747;border-radius:50%;background:#fff}
+.track>div:last-child>div{padding-left:23px}
+.track>div:last-child>div:before{left:-6px;background:#c9ef85}
+.track strong{display:block;font-size:19px;letter-spacing:-.025em}
+.track small{display:block;font-size:14px;margin-top:4px;color:var(--muted)}
+.track .gap{color:#415e56;font-size:13px}
+.track .gap time{font-size:13px;font-weight:500;padding-top:0}
+.track .gap>div:before{border:0;background:#388267;width:8px;height:8px;left:-5px;top:5px}
+.nightLinks{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.nightPick .track{margin-bottom:16px}
+.nightPick .track p{font-size:14px}
+@media(max-width:740px){
+ .nightControls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .nightControls select,.nightControls input{padding:7px 5px}
+ @media(max-width:360px){.nightControls{grid-template-columns:1fr}}
+ .track>div{grid-template-columns:62px minmax(0,1fr)}
+ .track strong{font-size:17px}
+ #views button{font-size:clamp(11px,3.3vw,14px)}
+}
