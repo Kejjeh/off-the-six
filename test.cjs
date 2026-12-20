@@ -58,6 +58,35 @@ function check(){
  assert.equal(cooking[0].legs[1].key,'pasta_2026-12-18_2000');
  assert.equal(nightOptions(friday,tuesday,{activity:'Games',earliest:'18:00'})[0].key,trip.key);
  assert.equal(nightOptions(friday,tuesday,{earliest:'18:01'}).length,0);
+ const sunday='2026-12-20T12:00',budget={kind:'food',cap:25};
+ const weekend=['2026-12-20','2026-12-26','2026-12-27','2027-01-02','2027-01-03','2027-01-09','2027-01-10'];
+ for(const d of weekend){
+  const choices=nightOptions(sunday,d,budget);
+  assert.deepEqual(choices.map(s=>s.legs[1].e.id),['bryant']);
+  const [walk]=choices,[a,b]=walk.legs;
+  assert.equal(walk.cost,6.49);
+  assert.deepEqual([a.t,a.finish,walk.gap,b.t,b.finish],['17:15','18:00',45,'18:45','19:30']);
+  assert.match(nightText(walk),/\$6\.75 by card/);
+  assert.match(b.label,/Proposed time.*2026-12-20/);
+  assert.equal(readKeys(walk.key,sunday)[0].key,walk.key);
+  assert.equal(readKeys(walk.key,walk.start).length,0);
+  assert.equal(batchCalendar([walk]).match(/STATUS:TENTATIVE/g).length,2);
+  for(const changed of [{place_id:'other'},{place_id:''},{id:'another-offer'},{end:'17:00'}]){
+   assert.equal(nightPlan({...walk.venue,...changed},b.e,d,b.t,sunday),undefined);
+  }
+ }
+ const walkOnly={...budget,area:'Midtown',activity:'Walks'};
+ const [walk]=nightOptions(sunday,'',walkOnly);
+ assert.equal(walk.d,weekend[0]);
+ assert.equal(nightOptions(friday,walk.d,walkOnly).length,0);
+ for(const d of ['2026-12-21','2026-12-25','2027-01-16'])assert.equal(nightOptions(sunday,d,walkOnly).length,0);
+ assert.equal(nightOptions(sunday,walk.d,{...walkOnly,cap:6.48}).length,0);
+ assert.equal(nightOptions(sunday,walk.d,{...walkOnly,earliest:'17:16'}).length,0);
+ assert.equal(readKeys(walk.key.replace(nightRevision,'n261218b'),sunday).length,0);
+ assert.equal(readKeys(trip.key.replace(nightRevision,'n261218b'),sunday).length,0);
+ const ordered=nightOptions(sunday).map(s=>s.key);
+ nightVenues.reverse();
+ try{assert.deepEqual(nightOptions(sunday).map(s=>s.key),ordered)}finally{nightVenues.reverse()}
  const shows=nightOptions(friday,'',{activity:'Shows'});
  assert.deepEqual(shows.map(s=>s.legs[1].e.id).sort(),['goldfish','irving']);
  assert.equal(nightOptions(friday,'',{activity:'Shows',cap:75}).length,0);
@@ -116,9 +145,10 @@ function check(){
  const ids=new Set();
  let total=0;
  for(let day=friday.slice(0,10);day<='2027-01-14';day=shift(day,1)){
-  for(const s of nightOptions(friday,day)){
+  const snapshot=day<sunday.slice(0,10)?friday:sunday;
+  for(const s of nightOptions(snapshot,day)){
    const [a,b]=s.legs;
-   assert.equal(readKeys(s.key,friday)[0].key,s.key);
+   assert.equal(readKeys(s.key,snapshot)[0].key,s.key);
    assert.ok(a.t>=s.venue.start&&a.finish<s.venue.end&&a.finish<b.t&&a.d===day&&b.d===day);
    assert.ok(s.gap>=45&&s.gap<=75);
    assert.ok(valid(b)&&!holiday(day));
@@ -143,6 +173,9 @@ function checkApp(){
  $('area').value='ues';render();assert.equal(visible.length,events.filter(ues).length);reset();
  view='week';agendaDate='2026-12-16';render();
  assert.ok(visible.some(v=>v.e.id==='hugh'));assert.ok(visible.every(v=>v.slots.every(s=>s.d===agendaDate)));
+ flags.add('social');render();
+ assert.deepEqual(visible.filter(v=>v.slots.some(s=>s.label==='Listed date')).map(v=>v.e.id),['juggle','hugh']);
+ flags.clear();
  view='route';render();assert.ok($('results').innerHTML.includes('station'));
  view='duos';render();assert.ok($('results').innerHTML.includes('marketwalk'));
  duo('tables');assert.ok($('send').innerHTML.includes('#go=hall_2026-12-16_1730,hugh_2026-12-16_1900'));
@@ -180,6 +213,13 @@ function checkApp(){
  assert.ok($('send').innerHTML.includes('maybe='+trip.key));
  location.hash='#go='+trip.key.replace(nightRevision,'n261218a');incoming();
  assert.equal(received.length,0);
+ clock=()=> '2026-12-20T12:00';
+ $('nightDate').value='2026-12-26';$('nightArea').value='Midtown';
+ $('nightKind').value='food';$('nightCap').value='25';
+ $('nightActivity').value='Walks';$('nightEarliest').value='17:15';render();
+ assert.match($('results').innerHTML,/Winter photo walk/);
+ assert.match($('results').innerHTML,/From \$6\.49/);
+ assert.doesNotMatch($('results').innerHTML,/Skating/);
  clock=()=> '2027-01-15T09:00';render();
  assert.ok($('results').innerHTML.includes('Offers need a fresh check'));
  console.log('Week, station, itinerary, shortlist and three-way reply checks passed.');
