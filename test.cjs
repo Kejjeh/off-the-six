@@ -191,6 +191,19 @@ function checkApp(){
  const hash=$('send').innerHTML.split('#reply=')[1].split('"')[0].replaceAll('&amp;','&');
  location.hash='#reply='+hash;incoming();
  assert.equal(maybe.length,1);assert.equal(declined.length,1);assert.equal(received.length,3);
+ assert.doesNotMatch(body.innerHTML,/Some choices expired/);
+ // A removed listing or cancelled date must be announced. The remaining choices still open.
+ const kept='swing_2026-12-15_1900';
+ for(const gone of ['removed_2026-12-15_1900','swing_2026-12-16_1900']){
+  for(const link of ['#plan='+kept+','+gone,'#go='+gone+','+kept,'#reply='+kept+'&maybe='+gone+'&pass=','#reply='+kept+'&maybe=&pass='+gone]){
+   location.hash=link;incoming();
+   assert.deepEqual(received.map(s=>s.key),[kept],link);
+   assert.match(body.innerHTML,/Some choices expired or are unavailable/,link);
+  }
+ }
+ location.hash='#plan='+kept;incoming();
+ assert.doesNotMatch(body.innerHTML,/Some choices expired/);
+ location.hash='#reply='+hash;incoming();
  decide('hugh_2026-12-16_1900');assert.ok($('send').innerHTML.includes('#go=hugh_2026-12-16_1900'));
  clock=()=> '2026-12-18T09:00';
  view='night';$('nightDate').value='2026-12-22';$('nightArea').value='Upper East Side';
