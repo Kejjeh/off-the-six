@@ -30,7 +30,7 @@ function storePlan(){
  render();
 }
 const flags=new Set(),starKey='off-six.stars.1',stars=new Set();
-let modalHash='',missingNight=false;
+let modalHash='',missingPick=false;
 const startParams=new URLSearchParams(location.search);
 let view=['week','route','duos','night','browse'].includes(startParams.get('view'))?startParams.get('view'):
  (document.documentElement.hasAttribute('data-portable')&&nightOptions(clock()).length?'night':'browse'),weekOffset=0,agendaDate='',incomingMode='',maybe=[],declined=[],pairRows=[],pairChoices=[],shareRows=[];
@@ -259,7 +259,7 @@ function pickRow(s,kind){
 function list(incoming=false){
  const now=clock(),kind=incoming?incomingMode:'mine';
  const rows=(incoming?received:picks).filter(s=>s.start>now).sort((a,b)=>a.start.localeCompare(b.start));
- const stale=incoming&&(missingNight||received.length!==rows.length);
+ const stale=incoming&&(missingPick||received.length!==rows.length);
  if(!incoming)picks=rows;
  const intro={plan:'Mark what works, then copy the reply link below. Only marked choices go back.',reply:'Here are the responses. Choose one to send a final plan.',go:'Here’s the plan. Check bookings and add the stops to your calendar.',mine:offline?'Copy the message below to compare times.':'Send your shortlist to a friend, or choose one outing for a final plan.'};
  const title={plan:'Shared plan',reply:'Friend’s choices',go:'The plan',mine:'My picks'};
@@ -296,8 +296,8 @@ function incoming(){
    }
   }
  }
- missingNight=[incomingMode,...(incomingMode==='reply'?['maybe','pass']:[])].some(name=>
-  (params.get(name)||'').split(',').some(key=>/^n\d/.test(key)&&!received.some(s=>s.key===key)));
+ missingPick=[incomingMode,...(incomingMode==='reply'?['maybe','pass']:[])].some(name=>
+  (params.get(name)||'').split(',').some(key=>key&&!received.some(s=>s.key===key)));
  list(true);
 }
 function decide(key){
