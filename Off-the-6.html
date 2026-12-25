@@ -466,7 +466,7 @@ function readKeys(raw,now){
 function options(e,now,when='',specific=''){
  const today=now.slice(0,10),weekend=shift(today,(6-weekday(today))%7);
  let dates=Array.from({length:56},(_,i)=>shift(today,i));
- if(e.dates)dates=[...new Set([...dates,...e.dates])].sort();
+ if(e.dates)dates=[...new Set([...dates,...e.dates.filter(d=>d>=today)])].sort();
  if(when==='pick'&&specific)dates=[specific];
  if(when==='agenda')dates=Array.from({length:7},(_,i)=>shift(specific,i));
  if(when==='today')dates=[today];

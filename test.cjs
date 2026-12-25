@@ -32,6 +32,15 @@ function check(){
  assert.equal(options(get('city'),now,'pick','2026-12-23').length,1);
  assert.ok(events.every(e=>southbound.includes(e.stop)));
  assert.equal(options(get('market'),now,'pick','2027-01-09')[0].finish,'14:30');
+ // Next 7 days must equal the seven single-day results, even after some listed dates have passed.
+ assert.deepEqual(options(get('juggle'),'2026-12-25T01:45','week').map(s=>s.d),['2026-12-28','2026-12-29','2026-12-30']);
+ for(let day='2026-12-13';day<='2027-03-01';day=shift(day,1)){
+  const early=day+'T00:01';
+  for(const e of events){
+   const daily=Array.from({length:7},(_,i)=>options(e,early,'pick',shift(day,i))).flat().map(s=>s.key);
+   assert.deepEqual(options(e,early,'week').map(s=>s.key),daily,e.id+' '+day);
+  }
+ }
  for(const c of combos){
   const pairs=paired(c,now);
   assert.ok(pairs.length,c.id);
